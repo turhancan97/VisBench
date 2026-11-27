@@ -20,24 +20,24 @@ What `visbench show occlusion_edge` draws, minus the target column: occlusion_ed
 
 | backbone | `occlusion_edge_correlation` | `mae` | `rmse` | `ceiling_mae` | `ceiling_occlusion_edge_correlation` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mae_vitb16` | **0.3421** | **0.1876** | **0.4236** | 0.1555 | 0.5150 | 0.3797 |
-| `dinov2_vitb14` | 0.3167 | 0.2061 | 0.4315 | 0.1512 | 0.5301 | 0.3755 |
-| `dino_vitb8` | 0.3097 | 0.2086 | 0.4360 | 0.1349 | 0.5943 | 0.3564 |
-| `dino_vitb16` | 0.3032 | 0.2009 | 0.4319 | 0.1555 | 0.5150 | 0.3797 |
-| `dinov2_vits14` | 0.2924 | 0.2205 | 0.4373 | 0.1512 | 0.5301 | 0.3755 |
-| `sam_vitb16` | 0.2755 | 0.2098 | 0.4382 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_vitb16` | 0.2558 | 0.2149 | 0.4415 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_convnext_base` | 0.2407 | 0.2145 | 0.4390 | 0.1811 | 0.4336 | 0.3994 |
-| `siglip_vitb16` | 0.2269 | 0.2202 | 0.4414 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_vitb32` | 0.2174 | 0.2203 | 0.4440 | 0.1811 | 0.4336 | 0.3994 |
-| `supervised_vitb16` | 0.2139 | 0.2388 | 0.4499 | 0.1555 | 0.5150 | 0.3797 |
-| `resnet50` | 0.1917 | 0.2309 | 0.4515 | 0.1811 | 0.4336 | 0.3994 |
-| `convnext_base` | 0.1795 | 0.2542 | 0.4724 | 0.1811 | 0.4336 | 0.3994 |
-| `resnet18` | 0.1687 | 0.2426 | 0.4587 | 0.1811 | 0.4336 | 0.3994 |
+| `dinov2_vitb14` | **0.3573** | **0.1818** | **0.4216** | 0.1497 | 0.5313 | 0.3753 |
+| `dino_vitb8` | 0.3509 | 0.1896 | 0.4264 | 0.1329 | 0.5956 | 0.3561 |
+| `dinov2_vits14` | 0.3487 | 0.1860 | 0.4243 | 0.1497 | 0.5313 | 0.3753 |
+| `mae_vitb16` | 0.3464 | 0.1821 | 0.4216 | 0.1542 | 0.5161 | 0.3794 |
+| `dino_vitb16` | 0.3171 | 0.1946 | 0.4303 | 0.1542 | 0.5161 | 0.3794 |
+| `sam_vitb16` | 0.3038 | 0.2002 | 0.4321 | 0.1542 | 0.5161 | 0.3794 |
+| `clip_vitb16` | 0.2830 | 0.2057 | 0.4357 | 0.1542 | 0.5161 | 0.3794 |
+| `supervised_vitb16` | 0.2705 | 0.2095 | 0.4360 | 0.1542 | 0.5161 | 0.3794 |
+| `clip_convnext_base` | 0.2652 | 0.2071 | 0.4357 | 0.1803 | 0.4346 | 0.3992 |
+| `clip_vitb32` | 0.2567 | 0.2081 | 0.4371 | 0.1803 | 0.4346 | 0.3992 |
+| `siglip_vitb16` | 0.2492 | 0.2122 | 0.4377 | 0.1542 | 0.5161 | 0.3794 |
+| `convnext_base` | 0.2359 | 0.2171 | 0.4432 | 0.1803 | 0.4346 | 0.3992 |
+| `resnet50` | 0.1849 | 0.2298 | 0.4509 | 0.1803 | 0.4346 | 0.3992 |
+| `resnet18` | 0.1846 | 0.2248 | 0.4489 | 0.1803 | 0.4346 | 0.3992 |
 
 Ordered by `occlusion_edge_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>occlusion_edge on taskonomy_edge_occlusion/val, protocol=visbench_occlusion_edge_regression, frozen [d12a4923]</sub>
+<sub>occlusion_edge on taskonomy_edge_occlusion/val, protocol=visbench_occlusion_edge_regression+std, frozen [dbde32c0]</sub>
 <!-- /visbench:board -->
 
 **The occlusion-edge probe is mid-level and the texture-edge probe is

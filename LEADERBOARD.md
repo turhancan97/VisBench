@@ -28,93 +28,93 @@ never pooled with these.
 
 | backbone | `corner_correlation` | `mae` | `rmse` | `ceiling_corner_correlation` | `ceiling_mae` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | **0.8291** | **0.3588** | **0.5300** | 0.9253 | 0.1865 | 0.3426 |
-| `dino_vitb16` | 0.7427 | 0.3930 | 0.6150 | 0.8053 | 0.3078 | 0.5258 |
-| `mae_vitb16` | 0.7389 | 0.3868 | 0.6342 | 0.8053 | 0.3078 | 0.5258 |
-| `sam_vitb16` | 0.7137 | 0.4046 | 0.6690 | 0.8053 | 0.3078 | 0.5258 |
-| `supervised_vitb16` | 0.6891 | 0.4434 | 0.6769 | 0.8053 | 0.3078 | 0.5258 |
-| `dinov2_vitb14` | 0.6526 | 0.4402 | 0.6899 | 0.8316 | 0.2849 | 0.4940 |
-| `dinov2_vits14` | 0.6512 | 0.4510 | 0.6919 | 0.8316 | 0.2849 | 0.4940 |
-| `clip_vitb16` | 0.6227 | 0.4508 | 0.7229 | 0.8053 | 0.3078 | 0.5258 |
-| `siglip_vitb16` | 0.5918 | 0.4702 | 0.7498 | 0.8053 | 0.3078 | 0.5258 |
-| `clip_vitb32` | 0.5367 | 0.4829 | 0.7825 | 0.6685 | 0.4150 | 0.6579 |
-| `convnext_base` | 0.5319 | 0.4789 | 0.7766 | 0.6685 | 0.4150 | 0.6579 |
-| `clip_convnext_base` | 0.5158 | 0.4776 | 0.7977 | 0.6685 | 0.4150 | 0.6579 |
-| `resnet18` | 0.4958 | 0.4725 | 0.8125 | 0.6685 | 0.4150 | 0.6579 |
-| `resnet50` | 0.4874 | 0.4666 | 0.8065 | 0.6685 | 0.4150 | 0.6579 |
+| `dino_vitb8` | **0.8576** | **0.3171** | **0.4787** | 0.9253 | 0.1865 | 0.3426 |
+| `dino_vitb16` | 0.7544 | 0.3782 | 0.5944 | 0.8053 | 0.3078 | 0.5258 |
+| `mae_vitb16` | 0.7532 | 0.3632 | 0.5858 | 0.8053 | 0.3078 | 0.5258 |
+| `sam_vitb16` | 0.7520 | 0.3707 | 0.5895 | 0.8053 | 0.3078 | 0.5258 |
+| `supervised_vitb16` | 0.7250 | 0.4171 | 0.6302 | 0.8053 | 0.3078 | 0.5258 |
+| `dinov2_vits14` | 0.6904 | 0.4088 | 0.6604 | 0.8316 | 0.2849 | 0.4940 |
+| `dinov2_vitb14` | 0.6861 | 0.4103 | 0.6607 | 0.8316 | 0.2849 | 0.4940 |
+| `clip_vitb16` | 0.6443 | 0.4406 | 0.6973 | 0.8053 | 0.3078 | 0.5258 |
+| `siglip_vitb16` | 0.6170 | 0.4567 | 0.7250 | 0.8053 | 0.3078 | 0.5258 |
+| `convnext_base` | 0.5705 | 0.4485 | 0.7449 | 0.6685 | 0.4150 | 0.6579 |
+| `clip_vitb32` | 0.5595 | 0.4731 | 0.7578 | 0.6685 | 0.4150 | 0.6579 |
+| `clip_convnext_base` | 0.5528 | 0.4655 | 0.7521 | 0.6685 | 0.4150 | 0.6579 |
+| `resnet18` | 0.5163 | 0.4607 | 0.7948 | 0.6685 | 0.4150 | 0.6579 |
+| `resnet50` | 0.4704 | 0.4878 | 0.8148 | 0.6685 | 0.4150 | 0.6579 |
 
 Ordered by `corner_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>corner on val/val, protocol=visbench_shi_tomasi_regression, frozen [94342f24]</sub>
+<sub>corner on val/val, protocol=visbench_shi_tomasi_regression+std, frozen [e2ef3d30]</sub>
 
 ### edge
 
 | backbone | `edge_correlation` | `mae` | `rmse` | `ceiling_edge_correlation` | `ceiling_mae` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | **0.6373** | **0.4451** | **0.8095** | 0.7409 | 0.3709 | 0.6754 |
-| `mae_vitb16` | 0.5631 | 0.4498 | 0.8778 | 0.6106 | 0.4560 | 0.7906 |
-| `dino_vitb16` | 0.5388 | 0.4616 | 0.8826 | 0.6106 | 0.4560 | 0.7906 |
-| `sam_vitb16` | 0.5250 | 0.4644 | 0.9034 | 0.6106 | 0.4560 | 0.7906 |
-| `supervised_vitb16` | 0.5013 | 0.4930 | 0.9093 | 0.6106 | 0.4560 | 0.7906 |
-| `clip_vitb16` | 0.4565 | 0.4882 | 0.9340 | 0.6106 | 0.4560 | 0.7906 |
-| `dinov2_vits14` | 0.4558 | 0.5028 | 0.9226 | 0.6336 | 0.4418 | 0.7727 |
-| `dinov2_vitb14` | 0.4481 | 0.4972 | 0.9265 | 0.6336 | 0.4418 | 0.7727 |
-| `siglip_vitb16` | 0.3988 | 0.5097 | 0.9634 | 0.6106 | 0.4560 | 0.7906 |
-| `clip_vitb32` | 0.3834 | 0.5080 | 0.9656 | 0.4977 | 0.5175 | 0.8630 |
-| `clip_convnext_base` | 0.3709 | 0.5047 | 0.9730 | 0.4977 | 0.5175 | 0.8630 |
-| `convnext_base` | 0.3637 | 0.5180 | 0.9638 | 0.4977 | 0.5175 | 0.8630 |
-| `resnet50` | 0.3486 | 0.5064 | 0.9802 | 0.4977 | 0.5175 | 0.8630 |
-| `resnet18` | 0.3396 | 0.5164 | 0.9815 | 0.4977 | 0.5175 | 0.8630 |
+| `dino_vitb8` | **0.6760** | **0.4164** | **0.7816** | 0.7425 | 0.3704 | 0.6744 |
+| `mae_vitb16` | 0.5704 | 0.4442 | 0.8640 | 0.6119 | 0.4562 | 0.7905 |
+| `dino_vitb16` | 0.5554 | 0.4524 | 0.8723 | 0.6119 | 0.4562 | 0.7905 |
+| `sam_vitb16` | 0.5543 | 0.4499 | 0.8708 | 0.6119 | 0.4562 | 0.7905 |
+| `supervised_vitb16` | 0.5426 | 0.4646 | 0.8866 | 0.6119 | 0.4562 | 0.7905 |
+| `dinov2_vits14` | 0.5030 | 0.4719 | 0.9117 | 0.6351 | 0.4418 | 0.7724 |
+| `dinov2_vitb14` | 0.4981 | 0.4730 | 0.9118 | 0.6351 | 0.4418 | 0.7724 |
+| `clip_vitb16` | 0.4732 | 0.4823 | 0.9230 | 0.6119 | 0.4562 | 0.7905 |
+| `siglip_vitb16` | 0.4281 | 0.4982 | 0.9508 | 0.6119 | 0.4562 | 0.7905 |
+| `convnext_base` | 0.4154 | 0.4891 | 0.9449 | 0.4986 | 0.5182 | 0.8635 |
+| `clip_vitb32` | 0.4015 | 0.4993 | 0.9588 | 0.4986 | 0.5182 | 0.8635 |
+| `clip_convnext_base` | 0.3956 | 0.4977 | 0.9563 | 0.4986 | 0.5182 | 0.8635 |
+| `resnet18` | 0.3728 | 0.5045 | 0.9686 | 0.4986 | 0.5182 | 0.8635 |
+| `resnet50` | 0.3330 | 0.5180 | 0.9775 | 0.4986 | 0.5182 | 0.8635 |
 
 Ordered by `edge_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>edge on taskonomy_edge_texture/val, protocol=visbench_edge_regression, frozen [f8d2af2a]</sub>
+<sub>edge on taskonomy_edge_texture/val, protocol=visbench_edge_regression+std, frozen [3bf78b2c]</sub>
 
 ### keypoints2d
 
 | backbone | `keypoint_correlation` | `mae` | `rmse` | `ceiling_keypoint_correlation` | `ceiling_mae` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | **0.3196** | 1.0929 | **2.4927** | 0.8273 | 0.6824 | 1.4589 |
-| `dino_vitb16` | 0.3168 | 1.0736 | 2.4934 | 0.6674 | 0.9238 | 1.9161 |
-| `sam_vitb16` | 0.2967 | 1.1044 | 2.5448 | 0.6674 | 0.9238 | 1.9161 |
-| `mae_vitb16` | 0.2932 | **1.0424** | 2.5153 | 0.6674 | 0.9238 | 1.9161 |
-| `supervised_vitb16` | 0.2895 | 1.1162 | 2.5286 | 0.6674 | 0.9238 | 1.9161 |
-| `dinov2_vits14` | 0.2356 | 1.1281 | 2.5472 | 0.6976 | 0.8873 | 1.8452 |
-| `dinov2_vitb14` | 0.2248 | 1.1294 | 2.5541 | 0.6976 | 0.8873 | 1.8452 |
-| `convnext_base` | 0.2230 | 1.1741 | 2.5641 | 0.4728 | 1.0934 | 2.2552 |
-| `clip_vitb16` | 0.2175 | 1.1533 | 2.5770 | 0.6674 | 0.9238 | 1.9161 |
-| `clip_vitb32` | 0.1933 | 1.1474 | 2.5891 | 0.4728 | 1.0934 | 2.2552 |
-| `clip_convnext_base` | 0.1885 | 1.1692 | 2.5933 | 0.4728 | 1.0934 | 2.2552 |
-| `siglip_vitb16` | 0.1765 | 1.1762 | 2.5988 | 0.6674 | 0.9238 | 1.9161 |
-| `resnet50` | 0.1726 | 1.2396 | 2.6212 | 0.4728 | 1.0934 | 2.2552 |
-| `resnet18` | 0.1608 | 1.2611 | 2.6323 | 0.4728 | 1.0934 | 2.2552 |
+| `dino_vitb8` | **0.3910** | 1.0418 | **2.4196** | 0.8249 | 0.6841 | 1.4607 |
+| `sam_vitb16` | 0.3718 | 1.0420 | 2.4392 | 0.6585 | 0.9265 | 1.9234 |
+| `mae_vitb16` | 0.3645 | **1.0139** | 2.4384 | 0.6585 | 0.9265 | 1.9234 |
+| `dino_vitb16` | 0.3526 | 1.0513 | 2.4500 | 0.6585 | 0.9265 | 1.9234 |
+| `supervised_vitb16` | 0.3360 | 1.0708 | 2.4750 | 0.6585 | 0.9265 | 1.9234 |
+| `dinov2_vits14` | 0.2769 | 1.0911 | 2.5140 | 0.6877 | 0.8917 | 1.8568 |
+| `dinov2_vitb14` | 0.2720 | 1.0952 | 2.5143 | 0.6877 | 0.8917 | 1.8568 |
+| `clip_vitb16` | 0.2545 | 1.1380 | 2.5329 | 0.6585 | 0.9265 | 1.9234 |
+| `convnext_base` | 0.2476 | 1.1302 | 2.5204 | 0.4710 | 1.0901 | 2.2441 |
+| `clip_convnext_base` | 0.2272 | 1.1030 | 2.5302 | 0.4710 | 1.0901 | 2.2441 |
+| `siglip_vitb16` | 0.2247 | 1.1400 | 2.5499 | 0.6585 | 0.9265 | 1.9234 |
+| `resnet18` | 0.2192 | 1.1624 | 2.5552 | 0.4710 | 1.0901 | 2.2441 |
+| `clip_vitb32` | 0.2123 | 1.1250 | 2.5527 | 0.4710 | 1.0901 | 2.2441 |
+| `resnet50` | 0.1825 | 1.1911 | 2.5646 | 0.4710 | 1.0901 | 2.2441 |
 
 Ordered by `keypoint_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>keypoints2d on taskonomy_keypoints2d/val, protocol=visbench_keypoint2d_regression, frozen [e647c722]</sub>
+<sub>keypoints2d on taskonomy_keypoints2d/val, protocol=visbench_keypoint2d_regression+std, frozen [d9241334]</sub>
 
 ### orientation
 
 | backbone | `d1` | `d2` | `median` | `orientation_error` | `rmse` | `ceiling_d1` | `ceiling_d2` | `ceiling_median` | `ceiling_orientation_error` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | 0.6316 | **0.7945** | 7.2422 | **14.7950** | **23.9547** | 0.8477 | 0.9391 | 2.8679 | 6.6019 | 12.9605 |
-| `mae_vitb16` | **0.6414** | 0.7830 | **6.4392** | 15.4151 | 25.9024 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `dino_vitb16` | 0.5639 | 0.7280 | 9.1777 | 18.6548 | 29.0626 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `sam_vitb16` | 0.5636 | 0.7237 | 9.2454 | 18.9240 | 29.4734 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `supervised_vitb16` | 0.4971 | 0.6757 | 12.0768 | 21.6947 | 31.9573 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `dinov2_vits14` | 0.4962 | 0.6688 | 12.0173 | 22.1286 | 32.7502 | 0.7321 | 0.8652 | 4.7792 | 11.0211 | 19.7928 |
-| `dinov2_vitb14` | 0.4646 | 0.6312 | 13.7824 | 24.5740 | 35.5508 | 0.7321 | 0.8652 | 4.7792 | 11.0211 | 19.7928 |
-| `convnext_base` | 0.4285 | 0.5885 | 16.3401 | 27.4757 | 38.6806 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
-| `clip_vitb16` | 0.4097 | 0.5740 | 17.5272 | 28.2988 | 39.3097 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `resnet18` | 0.4076 | 0.5663 | 17.7828 | 29.0376 | 40.3287 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
-| `siglip_vitb16` | 0.3935 | 0.5512 | 18.8717 | 29.8435 | 41.0275 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
-| `clip_vitb32` | 0.3859 | 0.5494 | 19.2798 | 29.9416 | 40.9404 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
-| `resnet50` | 0.3944 | 0.5490 | 19.0806 | 30.2203 | 41.4900 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
-| `clip_convnext_base` | 0.3698 | 0.5316 | 20.7703 | 30.9253 | 41.7928 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
+| `dino_vitb8` | **0.6580** | **0.8181** | 6.6395 | **13.5582** | **22.2992** | 0.8477 | 0.9391 | 2.8679 | 6.6019 | 12.9605 |
+| `mae_vitb16` | 0.6393 | 0.7828 | **6.5607** | 15.4775 | 25.9372 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `dino_vitb16` | 0.5953 | 0.7567 | 8.1239 | 17.0570 | 27.2352 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `sam_vitb16` | 0.5965 | 0.7532 | 8.0689 | 17.2727 | 27.6235 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `supervised_vitb16` | 0.5358 | 0.7127 | 10.4438 | 19.6434 | 29.7402 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `dinov2_vits14` | 0.5243 | 0.6926 | 10.7691 | 20.8544 | 31.5908 | 0.7321 | 0.8652 | 4.7792 | 11.0211 | 19.7928 |
+| `dinov2_vitb14` | 0.4879 | 0.6535 | 12.5222 | 23.1471 | 34.1090 | 0.7321 | 0.8652 | 4.7792 | 11.0211 | 19.7928 |
+| `convnext_base` | 0.4480 | 0.6095 | 14.9580 | 26.2012 | 37.4590 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
+| `clip_vitb16` | 0.4511 | 0.6085 | 14.8288 | 26.4718 | 37.9791 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `resnet18` | 0.4317 | 0.5840 | 16.2084 | 28.2317 | 39.9543 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
+| `siglip_vitb16` | 0.4270 | 0.5774 | 16.6706 | 28.4788 | 40.0940 | 0.7047 | 0.8450 | 5.3208 | 12.1822 | 21.3975 |
+| `clip_vitb32` | 0.4179 | 0.5757 | 17.1408 | 28.6195 | 40.0453 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
+| `clip_convnext_base` | 0.4082 | 0.5657 | 17.9968 | 29.1192 | 40.3930 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
+| `resnet50` | 0.3838 | 0.5434 | 19.5457 | 30.3945 | 41.4582 | 0.5699 | 0.7348 | 8.9327 | 18.5669 | 29.2503 |
 
 Ordered by `orientation_error`, which **disagrees with `d1`, `median`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>orientation on val/val, protocol=visbench_structure_tensor_orientation_regression, frozen [38bd953b]</sub>
+<sub>orientation on val/val, protocol=visbench_structure_tensor_orientation_regression+std, frozen [dae73931]</sub>
 
 ### correspondence
 
@@ -145,70 +145,70 @@ Ordered by `recall@5px`, which **disagrees with `auc@10px`, `auc@1px`, `auc@2px`
 
 | backbone | `abs_rel` | `d1` | `d2` | `d3` | `rmse` |
 | --- | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.1538** | **0.7851** | **0.9690** | **0.9951** | **0.5308** |
-| `dinov2_vits14` | 0.1639 | 0.7652 | 0.9593 | 0.9931 | 0.5518 |
-| `mae_vitb16` | 0.1993 | 0.6930 | 0.9260 | 0.9839 | 0.6292 |
-| `dino_vitb8` | 0.1987 | 0.6841 | 0.9258 | 0.9848 | 0.6491 |
-| `dino_vitb16` | 0.2006 | 0.6777 | 0.9225 | 0.9832 | 0.6629 |
-| `clip_vitb32` | 0.2092 | 0.6539 | 0.9090 | 0.9828 | 0.7005 |
-| `sam_vitb16` | 0.2248 | 0.6344 | 0.8918 | 0.9702 | 0.7309 |
-| `clip_vitb16` | 0.2158 | 0.6321 | 0.9054 | 0.9807 | 0.7173 |
-| `siglip_vitb16` | 0.2276 | 0.6318 | 0.8975 | 0.9750 | 0.7244 |
-| `supervised_vitb16` | 0.2286 | 0.6259 | 0.8957 | 0.9735 | 0.7174 |
-| `convnext_base` | 0.2344 | 0.6232 | 0.8951 | 0.9727 | 0.7386 |
-| `clip_convnext_base` | 0.2260 | 0.6203 | 0.8938 | 0.9763 | 0.7316 |
-| `resnet50` | 0.3119 | 0.5380 | 0.8283 | 0.9406 | 0.8691 |
-| `resnet18` | 0.3112 | 0.5276 | 0.8177 | 0.9384 | 0.8853 |
+| `dinov2_vitb14` | **0.1412** | **0.8101** | **0.9756** | **0.9960** | **0.5086** |
+| `dinov2_vits14` | 0.1501 | 0.7917 | 0.9692 | 0.9952 | 0.5257 |
+| `mae_vitb16` | 0.1760 | 0.7334 | 0.9474 | 0.9891 | 0.5829 |
+| `dino_vitb8` | 0.1882 | 0.7015 | 0.9343 | 0.9870 | 0.6335 |
+| `dino_vitb16` | 0.1946 | 0.6892 | 0.9270 | 0.9846 | 0.6518 |
+| `clip_convnext_base` | 0.1964 | 0.6810 | 0.9262 | 0.9839 | 0.6571 |
+| `clip_vitb32` | 0.1974 | 0.6738 | 0.9232 | 0.9845 | 0.6723 |
+| `clip_vitb16` | 0.1983 | 0.6721 | 0.9263 | 0.9857 | 0.6690 |
+| `sam_vitb16` | 0.2056 | 0.6712 | 0.9145 | 0.9787 | 0.6769 |
+| `siglip_vitb16` | 0.2065 | 0.6576 | 0.9149 | 0.9807 | 0.6945 |
+| `supervised_vitb16` | 0.2141 | 0.6463 | 0.9066 | 0.9771 | 0.6992 |
+| `convnext_base` | 0.2177 | 0.6452 | 0.9081 | 0.9770 | 0.7132 |
+| `resnet50` | 0.2713 | 0.5705 | 0.8495 | 0.9523 | 0.8497 |
+| `resnet18` | 0.2642 | 0.5643 | 0.8502 | 0.9567 | 0.8328 |
 
 Ordered by `d1`, which **disagrees with `abs_rel`, `d2`, `d3`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>depth on test/test, protocol=probe3d, frozen [ec5f45be]</sub>
+<sub>depth on test/test, protocol=probe3d+std, frozen [d185f572]</sub>
 
 ### generic_segmentation
 
 | backbone | `f1` | `iou` | `pixel_acc` |
 | --- | --- | --- | --- |
-| `dino_vitb8` | 0.8396 | **0.7623** | 0.9237 |
-| `dinov2_vitb14` | **0.8408** | 0.7556 | **0.9360** |
-| `dinov2_vits14` | 0.8338 | 0.7494 | 0.9324 |
-| `dino_vitb16` | 0.8020 | 0.7081 | 0.9082 |
-| `sam_vitb16` | 0.7907 | 0.6959 | 0.9004 |
-| `clip_vitb16` | 0.7818 | 0.6787 | 0.9027 |
-| `mae_vitb16` | 0.7717 | 0.6773 | 0.9001 |
-| `supervised_vitb16` | 0.7534 | 0.6542 | 0.8971 |
-| `siglip_vitb16` | 0.7530 | 0.6345 | 0.8854 |
-| `clip_vitb32` | 0.7178 | 0.6019 | 0.8793 |
-| `convnext_base` | 0.6811 | 0.5575 | 0.8572 |
-| `resnet50` | 0.6630 | 0.5422 | 0.8628 |
-| `resnet18` | 0.6581 | 0.5335 | 0.8510 |
-| `clip_convnext_base` | 0.6168 | 0.4840 | 0.8312 |
+| `dino_vitb8` | 0.8522 | **0.7790** | 0.9310 |
+| `dinov2_vitb14` | **0.8537** | 0.7735 | **0.9412** |
+| `dinov2_vits14` | 0.8463 | 0.7679 | 0.9396 |
+| `mae_vitb16` | 0.8136 | 0.7302 | 0.9238 |
+| `dino_vitb16` | 0.8138 | 0.7242 | 0.9151 |
+| `sam_vitb16` | 0.8051 | 0.7167 | 0.9152 |
+| `clip_vitb16` | 0.7987 | 0.7007 | 0.9148 |
+| `supervised_vitb16` | 0.7686 | 0.6725 | 0.9021 |
+| `siglip_vitb16` | 0.7633 | 0.6478 | 0.8901 |
+| `clip_vitb32` | 0.7274 | 0.6154 | 0.8887 |
+| `clip_convnext_base` | 0.7071 | 0.5871 | 0.8748 |
+| `convnext_base` | 0.7005 | 0.5816 | 0.8671 |
+| `resnet50` | 0.6659 | 0.5403 | 0.8550 |
+| `resnet18` | 0.6624 | 0.5366 | 0.8498 |
 
 Ordered by `iou`, which **disagrees with `f1`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>generic_segmentation on voc_binary/val, protocol=visbench_binary_seg, frozen [5c4cf9a6]</sub>
+<sub>generic_segmentation on voc_binary/val, protocol=visbench_binary_seg+std, frozen [b0bb7af7]</sub>
 
 ### occlusion_edge
 
 | backbone | `mae` | `occlusion_edge_correlation` | `rmse` | `ceiling_mae` | `ceiling_occlusion_edge_correlation` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mae_vitb16` | **0.1876** | **0.3421** | **0.4236** | 0.1555 | 0.5150 | 0.3797 |
-| `dinov2_vitb14` | 0.2061 | 0.3167 | 0.4315 | 0.1512 | 0.5301 | 0.3755 |
-| `dino_vitb8` | 0.2086 | 0.3097 | 0.4360 | 0.1349 | 0.5943 | 0.3564 |
-| `dino_vitb16` | 0.2009 | 0.3032 | 0.4319 | 0.1555 | 0.5150 | 0.3797 |
-| `dinov2_vits14` | 0.2205 | 0.2924 | 0.4373 | 0.1512 | 0.5301 | 0.3755 |
-| `sam_vitb16` | 0.2098 | 0.2755 | 0.4382 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_vitb16` | 0.2149 | 0.2558 | 0.4415 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_convnext_base` | 0.2145 | 0.2407 | 0.4390 | 0.1811 | 0.4336 | 0.3994 |
-| `siglip_vitb16` | 0.2202 | 0.2269 | 0.4414 | 0.1555 | 0.5150 | 0.3797 |
-| `clip_vitb32` | 0.2203 | 0.2174 | 0.4440 | 0.1811 | 0.4336 | 0.3994 |
-| `supervised_vitb16` | 0.2388 | 0.2139 | 0.4499 | 0.1555 | 0.5150 | 0.3797 |
-| `resnet50` | 0.2309 | 0.1917 | 0.4515 | 0.1811 | 0.4336 | 0.3994 |
-| `convnext_base` | 0.2542 | 0.1795 | 0.4724 | 0.1811 | 0.4336 | 0.3994 |
-| `resnet18` | 0.2426 | 0.1687 | 0.4587 | 0.1811 | 0.4336 | 0.3994 |
+| `dinov2_vitb14` | **0.1818** | **0.3573** | **0.4216** | 0.1497 | 0.5313 | 0.3753 |
+| `dino_vitb8` | 0.1896 | 0.3509 | 0.4264 | 0.1329 | 0.5956 | 0.3561 |
+| `dinov2_vits14` | 0.1860 | 0.3487 | 0.4243 | 0.1497 | 0.5313 | 0.3753 |
+| `mae_vitb16` | 0.1821 | 0.3464 | 0.4216 | 0.1542 | 0.5161 | 0.3794 |
+| `dino_vitb16` | 0.1946 | 0.3171 | 0.4303 | 0.1542 | 0.5161 | 0.3794 |
+| `sam_vitb16` | 0.2002 | 0.3038 | 0.4321 | 0.1542 | 0.5161 | 0.3794 |
+| `clip_vitb16` | 0.2057 | 0.2830 | 0.4357 | 0.1542 | 0.5161 | 0.3794 |
+| `supervised_vitb16` | 0.2095 | 0.2705 | 0.4360 | 0.1542 | 0.5161 | 0.3794 |
+| `clip_convnext_base` | 0.2071 | 0.2652 | 0.4357 | 0.1803 | 0.4346 | 0.3992 |
+| `clip_vitb32` | 0.2081 | 0.2567 | 0.4371 | 0.1803 | 0.4346 | 0.3992 |
+| `siglip_vitb16` | 0.2122 | 0.2492 | 0.4377 | 0.1542 | 0.5161 | 0.3794 |
+| `convnext_base` | 0.2171 | 0.2359 | 0.4432 | 0.1803 | 0.4346 | 0.3992 |
+| `resnet50` | 0.2298 | 0.1849 | 0.4509 | 0.1803 | 0.4346 | 0.3992 |
+| `resnet18` | 0.2248 | 0.1846 | 0.4489 | 0.1803 | 0.4346 | 0.3992 |
 
 Ordered by `occlusion_edge_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>occlusion_edge on taskonomy_edge_occlusion/val, protocol=visbench_occlusion_edge_regression, frozen [d12a4923]</sub>
+<sub>occlusion_edge on taskonomy_edge_occlusion/val, protocol=visbench_occlusion_edge_regression+std, frozen [dbde32c0]</sub>
 
 ### relative_pose
 
@@ -262,24 +262,24 @@ Ordered by `accuracy`, which **disagrees with `precision`, `recall`** — this t
 
 | backbone | `d1` | `d2` | `d3` | `mean` | `median` | `rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mae_vitb16` | **0.2749** | **0.5557** | **0.6685** | **26.6901** | **20.3589** | **33.9731** |
-| `dinov2_vits14` | 0.2185 | 0.4841 | 0.6107 | 29.4827 | 23.8327 | 36.4513 |
-| `dinov2_vitb14` | 0.2104 | 0.4730 | 0.5979 | 30.1143 | 24.4548 | 37.1147 |
-| `dino_vitb8` | 0.1873 | 0.3943 | 0.5139 | 33.3003 | 29.2946 | 40.0145 |
-| `dino_vitb16` | 0.1696 | 0.3760 | 0.4979 | 34.3316 | 30.1963 | 41.0143 |
-| `sam_vitb16` | 0.1537 | 0.3672 | 0.4905 | 34.6532 | 30.7914 | 41.0376 |
-| `clip_vitb16` | 0.1380 | 0.3399 | 0.4640 | 36.1668 | 32.3666 | 42.5307 |
-| `supervised_vitb16` | 0.1243 | 0.3318 | 0.4579 | 36.8491 | 32.8659 | 43.1919 |
-| `clip_vitb32` | 0.1426 | 0.3342 | 0.4524 | 37.0217 | 33.0977 | 43.6495 |
-| `siglip_vitb16` | 0.1216 | 0.3046 | 0.4253 | 38.0345 | 34.4498 | 44.3042 |
-| `convnext_base` | 0.1303 | 0.3186 | 0.4337 | 38.3952 | 34.0880 | 45.1367 |
-| `resnet50` | 0.1439 | 0.3266 | 0.4371 | 38.4200 | 34.2610 | 45.4686 |
-| `clip_convnext_base` | 0.1202 | 0.3100 | 0.4263 | 38.5052 | 34.5308 | 44.9378 |
-| `resnet18` | 0.1262 | 0.3132 | 0.4281 | 38.5108 | 34.6235 | 45.0627 |
+| `mae_vitb16` | **0.2748** | **0.5557** | **0.6687** | **26.6920** | **20.3573** | **33.9892** |
+| `dinov2_vits14` | 0.2187 | 0.4847 | 0.6114 | 29.4519 | 23.7981 | 36.4267 |
+| `dinov2_vitb14` | 0.2106 | 0.4733 | 0.5984 | 30.0925 | 24.4300 | 37.0971 |
+| `dino_vitb8` | 0.1879 | 0.3950 | 0.5147 | 33.2513 | 29.2397 | 39.9684 |
+| `dino_vitb16` | 0.1695 | 0.3758 | 0.4980 | 34.3352 | 30.1909 | 41.0264 |
+| `sam_vitb16` | 0.1534 | 0.3668 | 0.4903 | 34.6622 | 30.8057 | 41.0454 |
+| `clip_vitb16` | 0.1379 | 0.3397 | 0.4638 | 36.1851 | 32.3716 | 42.5620 |
+| `supervised_vitb16` | 0.1239 | 0.3314 | 0.4574 | 36.8640 | 32.8692 | 43.2117 |
+| `clip_vitb32` | 0.1422 | 0.3338 | 0.4521 | 37.0511 | 33.1011 | 43.6973 |
+| `siglip_vitb16` | 0.1215 | 0.3044 | 0.4250 | 38.0449 | 34.4506 | 44.3183 |
+| `convnext_base` | 0.1303 | 0.3186 | 0.4337 | 38.4127 | 34.0770 | 45.1768 |
+| `resnet50` | 0.1436 | 0.3264 | 0.4368 | 38.4546 | 34.2741 | 45.5225 |
+| `clip_convnext_base` | 0.1202 | 0.3099 | 0.4262 | 38.5120 | 34.5215 | 44.9590 |
+| `resnet18` | 0.1259 | 0.3129 | 0.4277 | 38.5431 | 34.6282 | 45.1157 |
 
 Ordered by `mean`, which **disagrees with `d1`, `d2`, `d3`, `median`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>surface_normal on test/test, protocol=probe3d, frozen [fc483401]</sub>
+<sub>surface_normal on test/test, protocol=probe3d, frozen [e4565174]</sub>
 
 ### classification
 
@@ -358,24 +358,24 @@ Ordered by `top1`.
 
 | backbone | `box_map_50` | `mask_map_50` | `mask_map_50_95` | `classes_scored` | `detections_per_image` |
 | --- | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.3067** | **0.2861** | **0.1077** | 20 | 83.8226 |
-| `dinov2_vits14` | 0.2863 | 0.2696 | 0.0994 | 20 | 73.7081 |
-| `mae_vitb16` | 0.2749 | 0.2307 | 0.0880 | 20 | 53.9358 |
-| `dino_vitb16` | 0.2410 | 0.2222 | 0.0846 | 20 | 70.5756 |
-| `sam_vitb16` | 0.2275 | 0.2160 | 0.0786 | 20 | 55.8047 |
-| `dino_vitb8` | 0.2227 | 0.2149 | 0.0923 | 20 | 59.6984 |
-| `clip_vitb16` | 0.2126 | 0.1805 | 0.0617 | 20 | 90.2740 |
-| `supervised_vitb16` | 0.2127 | 0.1730 | 0.0561 | 20 | 90.9413 |
-| `siglip_vitb16` | 0.2069 | 0.1637 | 0.0474 | 20 | 99.9979 |
-| `clip_vitb32` | 0.2340 | 0.1520 | 0.0448 | 20 | 87.7453 |
-| `resnet50` | 0.1857 | 0.0997 | 0.0238 | 20 | 58.5190 |
-| `clip_convnext_base` | 0.2081 | 0.0996 | 0.0214 | 20 | 97.9027 |
-| `resnet18` | 0.1571 | 0.0789 | 0.0194 | 20 | 62.6653 |
-| `convnext_base` | 0.1459 | 0.0768 | 0.0185 | 20 | 74.1767 |
+| `dinov2_vitb14` | **0.3077** | **0.2846** | **0.1078** | 20 | 83.7626 |
+| `dinov2_vits14` | 0.2861 | 0.2700 | 0.1001 | 20 | 73.6301 |
+| `mae_vitb16` | 0.2797 | 0.2280 | 0.0875 | 20 | 54.0076 |
+| `dino_vitb16` | 0.2408 | 0.2229 | 0.0844 | 20 | 70.5721 |
+| `sam_vitb16` | 0.2284 | 0.2158 | 0.0782 | 20 | 55.7861 |
+| `dino_vitb8` | 0.2204 | 0.2158 | 0.0921 | 20 | 59.6011 |
+| `clip_vitb16` | 0.2167 | 0.1803 | 0.0621 | 20 | 90.3257 |
+| `supervised_vitb16` | 0.2108 | 0.1729 | 0.0565 | 20 | 90.7812 |
+| `siglip_vitb16` | 0.2055 | 0.1627 | 0.0476 | 20 | 99.9972 |
+| `clip_vitb32` | 0.2340 | 0.1533 | 0.0451 | 20 | 87.7971 |
+| `resnet50` | 0.1817 | 0.0996 | 0.0235 | 20 | 58.5997 |
+| `clip_convnext_base` | 0.2064 | 0.0988 | 0.0215 | 20 | 97.8150 |
+| `resnet18` | 0.1593 | 0.0781 | 0.0191 | 20 | 62.7405 |
+| `convnext_base` | 0.1426 | 0.0765 | 0.0181 | 20 | 74.0683 |
 
 Ordered by `mask_map_50`, which **disagrees with `box_map_50`, `mask_map_50_95`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>instance_segmentation on voc_instance/val, protocol=visbench_anchor_free_instance, frozen [ed4484fa]</sub>
+<sub>instance_segmentation on voc_instance/val, protocol=visbench_anchor_free_instance, frozen [d29622b8]</sub>
 
 ### retrieval
 
@@ -429,49 +429,49 @@ Ordered by `top1`, which **disagrees with `top5`** — this task does not rank i
 
 | backbone | `mean_acc` | `miou` | `miou_per_image` | `pixel_acc` |
 | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.6199** | **0.4959** | **0.3362** | **0.7344** |
-| `dinov2_vits14` | 0.5724 | 0.4519 | 0.3014 | 0.7070 |
-| `siglip_vitb16` | 0.4666 | 0.3534 | 0.1936 | 0.6242 |
-| `clip_vitb16` | 0.4468 | 0.3490 | 0.2547 | 0.6458 |
-| `dino_vitb8` | 0.4529 | 0.3451 | 0.1690 | 0.6497 |
-| `dino_vitb16` | 0.4098 | 0.3087 | 0.1731 | 0.6152 |
-| `clip_vitb32` | 0.3823 | 0.2918 | 0.2278 | 0.5969 |
-| `convnext_base` | 0.3944 | 0.2906 | 0.1980 | 0.5787 |
-| `supervised_vitb16` | 0.3848 | 0.2868 | 0.2122 | 0.5869 |
-| `clip_convnext_base` | 0.2783 | 0.2174 | 0.1942 | 0.5313 |
-| `sam_vitb16` | 0.2559 | 0.1888 | 0.1775 | 0.5551 |
-| `resnet50` | 0.2390 | 0.1753 | 0.1676 | 0.5177 |
-| `mae_vitb16` | 0.2136 | 0.1518 | 0.1857 | 0.5519 |
-| `resnet18` | 0.1984 | 0.1381 | 0.1420 | 0.4865 |
+| `dinov2_vitb14` | **0.6327** | **0.5036** | **0.3357** | **0.7421** |
+| `dinov2_vits14` | 0.5937 | 0.4654 | 0.3085 | 0.7173 |
+| `clip_vitb16` | 0.5164 | 0.3886 | 0.2355 | 0.6630 |
+| `dino_vitb8` | 0.4866 | 0.3693 | 0.1755 | 0.6665 |
+| `siglip_vitb16` | 0.4897 | 0.3648 | 0.1957 | 0.6307 |
+| `clip_convnext_base` | 0.4681 | 0.3435 | 0.2149 | 0.6163 |
+| `dino_vitb16` | 0.4413 | 0.3292 | 0.1797 | 0.6297 |
+| `mae_vitb16` | 0.4417 | 0.3283 | 0.1973 | 0.6417 |
+| `clip_vitb32` | 0.4404 | 0.3225 | 0.2170 | 0.6072 |
+| `supervised_vitb16` | 0.4254 | 0.3072 | 0.1996 | 0.5962 |
+| `convnext_base` | 0.4217 | 0.3048 | 0.1955 | 0.5887 |
+| `sam_vitb16` | 0.4105 | 0.3018 | 0.1709 | 0.6073 |
+| `resnet50` | 0.3101 | 0.2161 | 0.1402 | 0.5178 |
+| `resnet18` | 0.2740 | 0.1907 | 0.1351 | 0.5016 |
 
 Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
 > **Read this first.** **Forty classes on 795 training images**, where the VOC board has twenty-one on 1,464 — so the absolute mIoU here is lower by construction and the two boards are not comparable as numbers, only as orderings. Most of these pixels are *stuff* (wall, floor, ceiling) rather than things, which is the question this probe asks that `semantic_segmentation` does not. It reads the frames `depth` and `surface_normal` already read, so a cluster comparison against those two is about the question rather than about the data.
 
-<sub>scene_parsing on test/test, protocol=visbench_scene_parsing, frozen [73d37f62]</sub>
+<sub>scene_parsing on test/test, protocol=visbench_scene_parsing+std, frozen [1b96f40d]</sub>
 
 ### semantic_segmentation
 
 | backbone | `mean_acc` | `miou` | `miou_per_image` | `pixel_acc` |
 | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.8403** | **0.7533** | **0.7161** | **0.9316** |
-| `dinov2_vits14` | 0.8270 | 0.7328 | 0.6841 | 0.9267 |
-| `clip_vitb16` | 0.7312 | 0.6546 | 0.6683 | 0.9019 |
-| `supervised_vitb16` | 0.7068 | 0.6184 | 0.6103 | 0.8853 |
-| `siglip_vitb16` | 0.6940 | 0.5885 | 0.3386 | 0.8744 |
-| `clip_vitb32` | 0.6634 | 0.5813 | 0.6067 | 0.8731 |
-| `dino_vitb8` | 0.6263 | 0.5304 | 0.2054 | 0.8776 |
-| `dino_vitb16` | 0.6097 | 0.5199 | 0.3099 | 0.8704 |
-| `convnext_base` | 0.5951 | 0.4967 | 0.4656 | 0.8335 |
-| `resnet50` | 0.5164 | 0.4513 | 0.5146 | 0.8296 |
-| `resnet18` | 0.4925 | 0.4234 | 0.4516 | 0.8213 |
-| `clip_convnext_base` | 0.4722 | 0.4162 | 0.5112 | 0.8081 |
-| `mae_vitb16` | 0.3960 | 0.3546 | 0.4596 | 0.8362 |
-| `sam_vitb16` | 0.3896 | 0.3393 | 0.3787 | 0.8202 |
+| `dinov2_vitb14` | **0.8776** | **0.7646** | 0.6360 | **0.9341** |
+| `dinov2_vits14` | 0.8660 | 0.7494 | **0.6707** | 0.9302 |
+| `clip_vitb16` | 0.8288 | 0.7078 | 0.5538 | 0.9143 |
+| `supervised_vitb16` | 0.7720 | 0.6437 | 0.5281 | 0.8912 |
+| `clip_vitb32` | 0.7519 | 0.6318 | 0.5823 | 0.8864 |
+| `siglip_vitb16` | 0.7505 | 0.6226 | 0.4242 | 0.8842 |
+| `mae_vitb16` | 0.7384 | 0.6039 | 0.3705 | 0.8939 |
+| `dino_vitb8` | 0.7455 | 0.6029 | 0.2138 | 0.8958 |
+| `dino_vitb16` | 0.7200 | 0.5785 | 0.2903 | 0.8829 |
+| `sam_vitb16` | 0.7117 | 0.5687 | 0.3485 | 0.8797 |
+| `clip_convnext_base` | 0.6709 | 0.5495 | 0.4620 | 0.8583 |
+| `convnext_base` | 0.6694 | 0.5428 | 0.4491 | 0.8503 |
+| `resnet50` | 0.6035 | 0.4641 | 0.3311 | 0.8220 |
+| `resnet18` | 0.5766 | 0.4575 | 0.3798 | 0.8254 |
 
-Ordered by `miou`, which **disagrees with `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
+Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>semantic_segmentation on VOC2012/val, protocol=visbench_semantic_seg, frozen [e14b47db]</sub>
+<sub>semantic_segmentation on VOC2012/val, protocol=visbench_semantic_seg+std, frozen [4a32e6a6]</sub>
 
 ### vehicle_classification
 

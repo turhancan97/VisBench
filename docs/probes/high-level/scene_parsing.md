@@ -92,26 +92,26 @@ board is ordered by the first.
 
 | backbone | `miou` | `miou_per_image` | `pixel_acc` |
 | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.4959** | **0.3362** | **0.7344** |
-| `dinov2_vits14` | 0.4519 | 0.3014 | 0.7070 |
-| `siglip_vitb16` | 0.3534 | 0.1936 | 0.6242 |
-| `clip_vitb16` | 0.3490 | 0.2547 | 0.6458 |
-| `dino_vitb8` | 0.3451 | 0.1690 | 0.6497 |
-| `dino_vitb16` | 0.3087 | 0.1731 | 0.6152 |
-| `clip_vitb32` | 0.2918 | 0.2278 | 0.5969 |
-| `convnext_base` | 0.2906 | 0.1980 | 0.5787 |
-| `supervised_vitb16` | 0.2868 | 0.2122 | 0.5869 |
-| `clip_convnext_base` | 0.2174 | 0.1942 | 0.5313 |
-| `sam_vitb16` | 0.1888 | 0.1775 | 0.5551 |
-| `resnet50` | 0.1753 | 0.1676 | 0.5177 |
-| `mae_vitb16` | 0.1518 | 0.1857 | 0.5519 |
-| `resnet18` | 0.1381 | 0.1420 | 0.4865 |
+| `dinov2_vitb14` | **0.5036** | **0.3357** | **0.7421** |
+| `dinov2_vits14` | 0.4654 | 0.3085 | 0.7173 |
+| `clip_vitb16` | 0.3886 | 0.2355 | 0.6630 |
+| `dino_vitb8` | 0.3693 | 0.1755 | 0.6665 |
+| `siglip_vitb16` | 0.3648 | 0.1957 | 0.6307 |
+| `clip_convnext_base` | 0.3435 | 0.2149 | 0.6163 |
+| `dino_vitb16` | 0.3292 | 0.1797 | 0.6297 |
+| `mae_vitb16` | 0.3283 | 0.1973 | 0.6417 |
+| `clip_vitb32` | 0.3225 | 0.2170 | 0.6072 |
+| `supervised_vitb16` | 0.3072 | 0.1996 | 0.5962 |
+| `convnext_base` | 0.3048 | 0.1955 | 0.5887 |
+| `sam_vitb16` | 0.3018 | 0.1709 | 0.6073 |
+| `resnet50` | 0.2161 | 0.1402 | 0.5178 |
+| `resnet18` | 0.1907 | 0.1351 | 0.5016 |
 
 Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
 > **Read this first.** **Forty classes on 795 training images**, where the VOC board has twenty-one on 1,464 — so the absolute mIoU here is lower by construction and the two boards are not comparable as numbers, only as orderings. Most of these pixels are *stuff* (wall, floor, ceiling) rather than things, which is the question this probe asks that `semantic_segmentation` does not. It reads the frames `depth` and `surface_normal` already read, so a cluster comparison against those two is about the question rather than about the data.
 
-<sub>scene_parsing on test/test, protocol=visbench_scene_parsing, frozen [73d37f62]</sub>
+<sub>scene_parsing on test/test, protocol=visbench_scene_parsing+std, frozen [1b96f40d]</sub>
 <!-- /visbench:board -->
 
 **It ranks with the semantic boards, not with the ones it shares images with.**

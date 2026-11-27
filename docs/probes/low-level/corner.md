@@ -46,24 +46,24 @@ thereby comparable — check the fields.
 
 | backbone | `corner_correlation` | `mae` | `rmse` | `ceiling_corner_correlation` | `ceiling_mae` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | **0.8291** | **0.3588** | **0.5300** | 0.9253 | 0.1865 | 0.3426 |
-| `dino_vitb16` | 0.7427 | 0.3930 | 0.6150 | 0.8053 | 0.3078 | 0.5258 |
-| `mae_vitb16` | 0.7389 | 0.3868 | 0.6342 | 0.8053 | 0.3078 | 0.5258 |
-| `sam_vitb16` | 0.7137 | 0.4046 | 0.6690 | 0.8053 | 0.3078 | 0.5258 |
-| `supervised_vitb16` | 0.6891 | 0.4434 | 0.6769 | 0.8053 | 0.3078 | 0.5258 |
-| `dinov2_vitb14` | 0.6526 | 0.4402 | 0.6899 | 0.8316 | 0.2849 | 0.4940 |
-| `dinov2_vits14` | 0.6512 | 0.4510 | 0.6919 | 0.8316 | 0.2849 | 0.4940 |
-| `clip_vitb16` | 0.6227 | 0.4508 | 0.7229 | 0.8053 | 0.3078 | 0.5258 |
-| `siglip_vitb16` | 0.5918 | 0.4702 | 0.7498 | 0.8053 | 0.3078 | 0.5258 |
-| `clip_vitb32` | 0.5367 | 0.4829 | 0.7825 | 0.6685 | 0.4150 | 0.6579 |
-| `convnext_base` | 0.5319 | 0.4789 | 0.7766 | 0.6685 | 0.4150 | 0.6579 |
-| `clip_convnext_base` | 0.5158 | 0.4776 | 0.7977 | 0.6685 | 0.4150 | 0.6579 |
-| `resnet18` | 0.4958 | 0.4725 | 0.8125 | 0.6685 | 0.4150 | 0.6579 |
-| `resnet50` | 0.4874 | 0.4666 | 0.8065 | 0.6685 | 0.4150 | 0.6579 |
+| `dino_vitb8` | **0.8576** | **0.3171** | **0.4787** | 0.9253 | 0.1865 | 0.3426 |
+| `dino_vitb16` | 0.7544 | 0.3782 | 0.5944 | 0.8053 | 0.3078 | 0.5258 |
+| `mae_vitb16` | 0.7532 | 0.3632 | 0.5858 | 0.8053 | 0.3078 | 0.5258 |
+| `sam_vitb16` | 0.7520 | 0.3707 | 0.5895 | 0.8053 | 0.3078 | 0.5258 |
+| `supervised_vitb16` | 0.7250 | 0.4171 | 0.6302 | 0.8053 | 0.3078 | 0.5258 |
+| `dinov2_vits14` | 0.6904 | 0.4088 | 0.6604 | 0.8316 | 0.2849 | 0.4940 |
+| `dinov2_vitb14` | 0.6861 | 0.4103 | 0.6607 | 0.8316 | 0.2849 | 0.4940 |
+| `clip_vitb16` | 0.6443 | 0.4406 | 0.6973 | 0.8053 | 0.3078 | 0.5258 |
+| `siglip_vitb16` | 0.6170 | 0.4567 | 0.7250 | 0.8053 | 0.3078 | 0.5258 |
+| `convnext_base` | 0.5705 | 0.4485 | 0.7449 | 0.6685 | 0.4150 | 0.6579 |
+| `clip_vitb32` | 0.5595 | 0.4731 | 0.7578 | 0.6685 | 0.4150 | 0.6579 |
+| `clip_convnext_base` | 0.5528 | 0.4655 | 0.7521 | 0.6685 | 0.4150 | 0.6579 |
+| `resnet18` | 0.5163 | 0.4607 | 0.7948 | 0.6685 | 0.4150 | 0.6579 |
+| `resnet50` | 0.4704 | 0.4878 | 0.8148 | 0.6685 | 0.4150 | 0.6579 |
 
 Ordered by `corner_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>corner on val/val, protocol=visbench_shi_tomasi_regression, frozen [94342f24]</sub>
+<sub>corner on val/val, protocol=visbench_shi_tomasi_regression+std, frozen [e2ef3d30]</sub>
 <!-- /visbench:board -->
 
 **The frames behind this board are pinned, and they have to be.** A probe whose

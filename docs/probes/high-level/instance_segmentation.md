@@ -65,24 +65,24 @@ at 224px, ten epochs:
 
 | backbone | `mask_map_50` | `mask_map_50_95` | `box_map_50` | `classes_scored` | `detections_per_image` |
 | --- | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.2861** | **0.1077** | **0.3067** | 20 | 83.8226 |
-| `dinov2_vits14` | 0.2696 | 0.0994 | 0.2863 | 20 | 73.7081 |
-| `mae_vitb16` | 0.2307 | 0.0880 | 0.2749 | 20 | 53.9358 |
-| `dino_vitb16` | 0.2222 | 0.0846 | 0.2410 | 20 | 70.5756 |
-| `sam_vitb16` | 0.2160 | 0.0786 | 0.2275 | 20 | 55.8047 |
-| `dino_vitb8` | 0.2149 | 0.0923 | 0.2227 | 20 | 59.6984 |
-| `clip_vitb16` | 0.1805 | 0.0617 | 0.2126 | 20 | 90.2740 |
-| `supervised_vitb16` | 0.1730 | 0.0561 | 0.2127 | 20 | 90.9413 |
-| `siglip_vitb16` | 0.1637 | 0.0474 | 0.2069 | 20 | 99.9979 |
-| `clip_vitb32` | 0.1520 | 0.0448 | 0.2340 | 20 | 87.7453 |
-| `resnet50` | 0.0997 | 0.0238 | 0.1857 | 20 | 58.5190 |
-| `clip_convnext_base` | 0.0996 | 0.0214 | 0.2081 | 20 | 97.9027 |
-| `resnet18` | 0.0789 | 0.0194 | 0.1571 | 20 | 62.6653 |
-| `convnext_base` | 0.0768 | 0.0185 | 0.1459 | 20 | 74.1767 |
+| `dinov2_vitb14` | **0.2846** | **0.1078** | **0.3077** | 20 | 83.7626 |
+| `dinov2_vits14` | 0.2700 | 0.1001 | 0.2861 | 20 | 73.6301 |
+| `mae_vitb16` | 0.2280 | 0.0875 | 0.2797 | 20 | 54.0076 |
+| `dino_vitb16` | 0.2229 | 0.0844 | 0.2408 | 20 | 70.5721 |
+| `sam_vitb16` | 0.2158 | 0.0782 | 0.2284 | 20 | 55.7861 |
+| `dino_vitb8` | 0.2158 | 0.0921 | 0.2204 | 20 | 59.6011 |
+| `clip_vitb16` | 0.1803 | 0.0621 | 0.2167 | 20 | 90.3257 |
+| `supervised_vitb16` | 0.1729 | 0.0565 | 0.2108 | 20 | 90.7812 |
+| `siglip_vitb16` | 0.1627 | 0.0476 | 0.2055 | 20 | 99.9972 |
+| `clip_vitb32` | 0.1533 | 0.0451 | 0.2340 | 20 | 87.7971 |
+| `resnet50` | 0.0996 | 0.0235 | 0.1817 | 20 | 58.5997 |
+| `clip_convnext_base` | 0.0988 | 0.0215 | 0.2064 | 20 | 97.8150 |
+| `resnet18` | 0.0781 | 0.0191 | 0.1593 | 20 | 62.7405 |
+| `convnext_base` | 0.0765 | 0.0181 | 0.1426 | 20 | 74.0683 |
 
 Ordered by `mask_map_50`, which **disagrees with `box_map_50`, `mask_map_50_95`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>instance_segmentation on voc_instance/val, protocol=visbench_anchor_free_instance, frozen [ed4484fa]</sub>
+<sub>instance_segmentation on voc_instance/val, protocol=visbench_anchor_free_instance, frozen [d29622b8]</sub>
 <!-- /visbench:board -->
 
 ## `box_map_50` is beside `mask_map_50` on purpose

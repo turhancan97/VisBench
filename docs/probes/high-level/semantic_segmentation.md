@@ -18,24 +18,24 @@ What `visbench show semantic_segmentation` draws. {doc}`How to read it </guides/
 
 | backbone | `miou` | `miou_per_image` | `pixel_acc` | `mean_acc` |
 | --- | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.7533** | **0.7161** | **0.9316** | **0.8403** |
-| `dinov2_vits14` | 0.7328 | 0.6841 | 0.9267 | 0.8270 |
-| `clip_vitb16` | 0.6546 | 0.6683 | 0.9019 | 0.7312 |
-| `supervised_vitb16` | 0.6184 | 0.6103 | 0.8853 | 0.7068 |
-| `siglip_vitb16` | 0.5885 | 0.3386 | 0.8744 | 0.6940 |
-| `clip_vitb32` | 0.5813 | 0.6067 | 0.8731 | 0.6634 |
-| `dino_vitb8` | 0.5304 | 0.2054 | 0.8776 | 0.6263 |
-| `dino_vitb16` | 0.5199 | 0.3099 | 0.8704 | 0.6097 |
-| `convnext_base` | 0.4967 | 0.4656 | 0.8335 | 0.5951 |
-| `resnet50` | 0.4513 | 0.5146 | 0.8296 | 0.5164 |
-| `resnet18` | 0.4234 | 0.4516 | 0.8213 | 0.4925 |
-| `clip_convnext_base` | 0.4162 | 0.5112 | 0.8081 | 0.4722 |
-| `mae_vitb16` | 0.3546 | 0.4596 | 0.8362 | 0.3960 |
-| `sam_vitb16` | 0.3393 | 0.3787 | 0.8202 | 0.3896 |
+| `dinov2_vitb14` | **0.7646** | 0.6360 | **0.9341** | **0.8776** |
+| `dinov2_vits14` | 0.7494 | **0.6707** | 0.9302 | 0.8660 |
+| `clip_vitb16` | 0.7078 | 0.5538 | 0.9143 | 0.8288 |
+| `supervised_vitb16` | 0.6437 | 0.5281 | 0.8912 | 0.7720 |
+| `clip_vitb32` | 0.6318 | 0.5823 | 0.8864 | 0.7519 |
+| `siglip_vitb16` | 0.6226 | 0.4242 | 0.8842 | 0.7505 |
+| `mae_vitb16` | 0.6039 | 0.3705 | 0.8939 | 0.7384 |
+| `dino_vitb8` | 0.6029 | 0.2138 | 0.8958 | 0.7455 |
+| `dino_vitb16` | 0.5785 | 0.2903 | 0.8829 | 0.7200 |
+| `sam_vitb16` | 0.5687 | 0.3485 | 0.8797 | 0.7117 |
+| `clip_convnext_base` | 0.5495 | 0.4620 | 0.8583 | 0.6709 |
+| `convnext_base` | 0.5428 | 0.4491 | 0.8503 | 0.6694 |
+| `resnet50` | 0.4641 | 0.3311 | 0.8220 | 0.6035 |
+| `resnet18` | 0.4575 | 0.3798 | 0.8254 | 0.5766 |
 
-Ordered by `miou`, which **disagrees with `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
+Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>semantic_segmentation on VOC2012/val, protocol=visbench_semantic_seg, frozen [e14b47db]</sub>
+<sub>semantic_segmentation on VOC2012/val, protocol=visbench_semantic_seg+std, frozen [4a32e6a6]</sub>
 <!-- /visbench:board -->
 
 **What this board ranks by is less settled than on any other dense board, and

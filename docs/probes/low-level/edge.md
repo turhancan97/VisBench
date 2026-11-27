@@ -33,24 +33,24 @@ Taskonomy's splits are **disjoint by building** — 25 rooms train, 4 validate,
 
 | backbone | `edge_correlation` | `rmse` | `mae` | `ceiling_edge_correlation` | `ceiling_mae` | `ceiling_rmse` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dino_vitb8` | **0.6373** | **0.8095** | **0.4451** | 0.7409 | 0.3709 | 0.6754 |
-| `mae_vitb16` | 0.5631 | 0.8778 | 0.4498 | 0.6106 | 0.4560 | 0.7906 |
-| `dino_vitb16` | 0.5388 | 0.8826 | 0.4616 | 0.6106 | 0.4560 | 0.7906 |
-| `sam_vitb16` | 0.5250 | 0.9034 | 0.4644 | 0.6106 | 0.4560 | 0.7906 |
-| `supervised_vitb16` | 0.5013 | 0.9093 | 0.4930 | 0.6106 | 0.4560 | 0.7906 |
-| `clip_vitb16` | 0.4565 | 0.9340 | 0.4882 | 0.6106 | 0.4560 | 0.7906 |
-| `dinov2_vits14` | 0.4558 | 0.9226 | 0.5028 | 0.6336 | 0.4418 | 0.7727 |
-| `dinov2_vitb14` | 0.4481 | 0.9265 | 0.4972 | 0.6336 | 0.4418 | 0.7727 |
-| `siglip_vitb16` | 0.3988 | 0.9634 | 0.5097 | 0.6106 | 0.4560 | 0.7906 |
-| `clip_vitb32` | 0.3834 | 0.9656 | 0.5080 | 0.4977 | 0.5175 | 0.8630 |
-| `clip_convnext_base` | 0.3709 | 0.9730 | 0.5047 | 0.4977 | 0.5175 | 0.8630 |
-| `convnext_base` | 0.3637 | 0.9638 | 0.5180 | 0.4977 | 0.5175 | 0.8630 |
-| `resnet50` | 0.3486 | 0.9802 | 0.5064 | 0.4977 | 0.5175 | 0.8630 |
-| `resnet18` | 0.3396 | 0.9815 | 0.5164 | 0.4977 | 0.5175 | 0.8630 |
+| `dino_vitb8` | **0.6760** | **0.7816** | **0.4164** | 0.7425 | 0.3704 | 0.6744 |
+| `mae_vitb16` | 0.5704 | 0.8640 | 0.4442 | 0.6119 | 0.4562 | 0.7905 |
+| `dino_vitb16` | 0.5554 | 0.8723 | 0.4524 | 0.6119 | 0.4562 | 0.7905 |
+| `sam_vitb16` | 0.5543 | 0.8708 | 0.4499 | 0.6119 | 0.4562 | 0.7905 |
+| `supervised_vitb16` | 0.5426 | 0.8866 | 0.4646 | 0.6119 | 0.4562 | 0.7905 |
+| `dinov2_vits14` | 0.5030 | 0.9117 | 0.4719 | 0.6351 | 0.4418 | 0.7724 |
+| `dinov2_vitb14` | 0.4981 | 0.9118 | 0.4730 | 0.6351 | 0.4418 | 0.7724 |
+| `clip_vitb16` | 0.4732 | 0.9230 | 0.4823 | 0.6119 | 0.4562 | 0.7905 |
+| `siglip_vitb16` | 0.4281 | 0.9508 | 0.4982 | 0.6119 | 0.4562 | 0.7905 |
+| `convnext_base` | 0.4154 | 0.9449 | 0.4891 | 0.4986 | 0.5182 | 0.8635 |
+| `clip_vitb32` | 0.4015 | 0.9588 | 0.4993 | 0.4986 | 0.5182 | 0.8635 |
+| `clip_convnext_base` | 0.3956 | 0.9563 | 0.4977 | 0.4986 | 0.5182 | 0.8635 |
+| `resnet18` | 0.3728 | 0.9686 | 0.5045 | 0.4986 | 0.5182 | 0.8635 |
+| `resnet50` | 0.3330 | 0.9775 | 0.5180 | 0.4986 | 0.5182 | 0.8635 |
 
 Ordered by `edge_correlation`, which **disagrees with `mae`, `rmse`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>edge on taskonomy_edge_texture/val, protocol=visbench_edge_regression, frozen [f8d2af2a]</sub>
+<sub>edge on taskonomy_edge_texture/val, protocol=visbench_edge_regression+std, frozen [3bf78b2c]</sub>
 <!-- /visbench:board -->
 
 DINOv2-S edges out DINOv2-B here, by 0.008 — the same ordering as mid-level
