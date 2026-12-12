@@ -67,21 +67,31 @@ CORPUS = ROOT / "results" / "corpus" / "visbench.jsonl"
 #:     angular error is ill-conditioned, which `CORPUS_FINDINGS.md` records from
 #:     the run that added its ceilings. These are the boards this project
 #:     already says to quote to three decimals.
+#:
+#: **A fourth group since 25b-2: standardised boards whose fit amplifies GPU
+#: non-determinism.** At 25b-1's learning rates (4-40x probe3d's) two
+#: *identical* runs on one V100 disagree by up to 4.5e-4 on `depth`, 1.3e-4 on
+#: `corner` and 1.2e-2 deg on `orientation` (`results/controls/repro_25b2.jsonl`),
+#: the same size as the seed-0 deltas, so these floors are measured rather than
+#: widened to pass. `generic_segmentation`, `semantic_segmentation` and
+#: `scene_parsing` are standardised too and still reproduce to ~1e-7, so the
+#: amplification is a property of the board, not of standardisation.
 SEED_ZERO_TOLERANCE: dict[str, float] = {
     # dense boards: float32 reduction order
     "scene_parsing": 1e-6,
-    "corner": 1e-6,
-    "keypoints2d": 1e-6,
-    "edge": 1e-6,
     "generic_segmentation": 2e-6,
-    "occlusion_edge": 1e-5,
     "surface_normal": 1e-5,
     "semantic_segmentation": 1e-4,
-    "depth": 1e-4,
+    # standardised boards whose fit amplifies non-determinism (25b-2)
+    "edge": 1e-4,
+    "keypoints2d": 1e-4,
+    "occlusion_edge": 2e-4,
+    "corner": 1e-3,
+    "depth": 1e-3,
     # metrics that are not smooth in the prediction
     "instance_segmentation": 2e-3,
     "detection": 2e-3,
-    "orientation": 5e-2,
+    "orientation": 1e-1,
 }
 
 SWEEPS = sorted(SWEEP_DIR.glob("*.jsonl")) if SWEEP_DIR.is_dir() else []

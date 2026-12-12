@@ -33,6 +33,7 @@ __all__ = [
     "Direction",
     "IncomparableRecords",
     "UnknownMetric",
+    "before_protocol_corrections",
     "comparability_key",
     "drop_superseded_protocols",
     "group_comparable",
@@ -654,6 +655,19 @@ def carries_successor_protocol(record: ResultRecord) -> bool:
         for field, wanted in signature.items()
         for key, value in wanted.items()
     )
+
+
+def before_protocol_corrections(records: Iterable[ResultRecord]) -> list[ResultRecord]:
+    """The records as the boards stood before 25b-2: every corrected cell removed.
+
+    A control fitted against a pre-25b-2 board -- the 24b scale control, the
+    resolution control -- must be read against the cells it was fitted on, not
+    the corrected ones that replaced them, exactly as :func:`pinned_to_keys`
+    gives a seed sweep the cells under its own keys. With the corrections gone,
+    :func:`drop_superseded_protocols` has nothing to supersede, so the old
+    boards group as they always did.
+    """
+    return [record for record in records if not carries_successor_protocol(record)]
 
 
 def drop_superseded_protocols(records: Iterable[ResultRecord]) -> list[ResultRecord]:

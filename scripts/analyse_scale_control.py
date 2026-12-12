@@ -38,7 +38,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from visbench.results.leaderboard import group_comparable, latest_per_backbone, metric_direction
+from visbench.results.leaderboard import (
+    before_protocol_corrections,
+    group_comparable,
+    latest_per_backbone,
+    metric_direction,
+)
 from visbench.results.render import HEADLINE_METRICS
 from visbench.results.schema import ResultRecord
 from visbench.results.writer import iter_records
@@ -69,13 +74,20 @@ def split_arm(name: str) -> tuple[str, float]:
 def board(corpus: list[ResultRecord], task: str) -> dict[str, float]:
     """The published cell per backbone, grouped as `LEADERBOARD.md` groups them."""
     metric = HEADLINE_METRICS[task]
+    # The control was fitted against the pre-25b-2 boards; read it against them.
+    corpus = before_protocol_corrections(corpus)
     (group,) = group_comparable([r for r in corpus if r.task == task]).values()
     return {cell.backbone: cell.metrics[metric] for cell in latest_per_backbone(group)}
 
 
 def seed_sd(task: str, backbone: str) -> float | None:
-    """That column's standard deviation over its swept seeds, if a sweep exists."""
-    path = SWEEP_DIR / f"{task}.jsonl"
+    """That column's standard deviation over its swept seeds, if a sweep exists.
+
+    From the sweep of the board the control was fitted on: for a board 25b-2
+    re-measured, that is the archived pre-25b-2 sweep, not the new one.
+    """
+    archived = SWEEP_DIR.parent / "pre25b2" / "seeds" / f"{task}.jsonl"
+    path = archived if archived.is_file() else SWEEP_DIR / f"{task}.jsonl"
     if not path.is_file():
         return None
     metric = HEADLINE_METRICS[task]
