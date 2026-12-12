@@ -338,3 +338,23 @@ def test_a_zero_seed_sweep_is_refused():
     result = _run_build(SEEDS="0", RESULTS="results/controls/seeds/classification.jsonl")
     assert result.returncode == 1
     assert "visbench run" not in result.stdout
+
+
+def test_the_standardised_rates_are_the_ones_the_sweep_chose():
+    """build_corpus.sh's STANDARDIZED_LR is a copy of 25b-1's CHOSEN_RATES (#172).
+
+    A shell script cannot import the table, so it is copied -- and pinned here,
+    because a drifted rate would re-run a board at a rate no sweep chose.
+    """
+    import re
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from analyse_lr_sweep import CHOSEN_RATES, STOPPED
+
+    text = (ROOT / "scripts" / "build_corpus.sh").read_text(encoding="utf-8")
+    block = re.search(r"declare -A STANDARDIZED_LR=\((.*?)\n\)", text, re.DOTALL)
+    assert block is not None
+    table = {k: float(v) for k, v in re.findall(r"\[(\w+)\]=([0-9.e-]+)", block.group(1))}
+    assert table == CHOSEN_RATES
+    assert not set(table) & set(STOPPED)

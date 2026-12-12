@@ -33,7 +33,9 @@ __all__ = [
     "Direction",
     "IncomparableRecords",
     "UnknownMetric",
+    "before_protocol_corrections",
     "comparability_key",
+    "drop_superseded_protocols",
     "group_comparable",
     "is_context_metric",
     "latest_per_backbone",
@@ -378,7 +380,7 @@ def group_comparable(
     JSONL file gets its runs back in the order they were written.
     """
     grouped: dict[ComparabilityKey, list[ResultRecord]] = defaultdict(list)
-    for record in records:
+    for record in drop_superseded_protocols(records):
         grouped[comparability_key(record, ignore=ignore)].append(record)
     return dict(grouped)
 
@@ -599,6 +601,99 @@ SUPERSEDED_KEYS: dict[str, str] = {
         "vit_base_patch16_siglip_gap_224/webli",
     )
 }
+
+
+#: Boards re-measured under a corrected protocol (25b-2), and the signature a
+#: record must carry to be the correction. ``#172`` standardised the features
+#: before the linear dense heads, at a learning rate chosen per board (25b-1);
+#: ``#173`` put every dense target on its image. ``surface_normal`` and
+#: ``instance_segmentation`` take the alignment only: the first failed the
+#: standardisation bar (#201), the second does not use a dense head.
+#:
+#: Like :data:`SUPERSEDED_KEYS` this is a claim that the old measurement was
+#: *wrong*, not merely different, and it applies **only** to these tasks. A
+#: record of a listed task that lacks the signature is dropped only when the
+#: same backbone has a record that carries it, so a column not yet re-run keeps
+#: its old cell, and a board half re-run shows two groups and refuses to render
+#: rather than mixing them.
+SUPERSEDED_PROTOCOLS: dict[str, dict[str, dict[str, object]]] = {
+    **{
+        task: {
+            "task_params": {"standardize": True},
+            "dataset_params": {"target_resample": "pil_nearest"},
+        }
+        for task in (
+            "depth",
+            "edge",
+            "generic_segmentation",
+            "keypoints2d",
+            "occlusion_edge",
+            "scene_parsing",
+            "semantic_segmentation",
+        )
+    },
+    # Derived targets are computed after the crop and never resampled, so #173
+    # cannot reach them and their records carry no `target_resample` at all.
+    # Requiring it would leave these two boards unable to recognise their own
+    # re-run -- which is what the first draft of this table did.
+    **{task: {"task_params": {"standardize": True}} for task in ("corner", "orientation")},
+    **{
+        task: {"dataset_params": {"target_resample": "pil_nearest"}}
+        for task in ("surface_normal", "instance_segmentation")
+    },
+}
+
+
+def carries_successor_protocol(record: ResultRecord) -> bool:
+    """Whether ``record`` is a listed task's corrected (25b-2) measurement."""
+    signature = SUPERSEDED_PROTOCOLS.get(record.task)
+    if signature is None:
+        return False
+    fields = {"task_params": record.task_params, "dataset_params": record.dataset_params}
+    return all(
+        fields[field].get(key) == value
+        for field, wanted in signature.items()
+        for key, value in wanted.items()
+    )
+
+
+def before_protocol_corrections(records: Iterable[ResultRecord]) -> list[ResultRecord]:
+    """The records as the boards stood before 25b-2: every corrected cell removed.
+
+    A control fitted against a pre-25b-2 board -- the 24b scale control, the
+    resolution control -- must be read against the cells it was fitted on, not
+    the corrected ones that replaced them, exactly as :func:`pinned_to_keys`
+    gives a seed sweep the cells under its own keys. With the corrections gone,
+    :func:`drop_superseded_protocols` has nothing to supersede, so the old
+    boards group as they always did.
+    """
+    return [record for record in records if not carries_successor_protocol(record)]
+
+
+def drop_superseded_protocols(records: Iterable[ResultRecord]) -> list[ResultRecord]:
+    """Remove a listed task's pre-25b-2 records where the correction exists.
+
+    Per (task, backbone): an old record is dropped only when that backbone has a
+    record carrying :data:`SUPERSEDED_PROTOCOLS`' signature for that task. A
+    *fine-tuned* record is never touched -- it is a different measurement, kept
+    apart by ``finetune`` already.
+    """
+    records = list(records)
+    corrected = {
+        (record.task, record.backbone)
+        for record in records
+        if record.finetune is None and carries_successor_protocol(record)
+    }
+    return [
+        record
+        for record in records
+        if not (
+            record.finetune is None
+            and record.task in SUPERSEDED_PROTOCOLS
+            and (record.task, record.backbone) in corrected
+            and not carries_successor_protocol(record)
+        )
+    ]
 
 
 def drop_superseded(records: Iterable[ResultRecord]) -> list[ResultRecord]:

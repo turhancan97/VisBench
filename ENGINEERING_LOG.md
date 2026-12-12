@@ -3378,6 +3378,44 @@ nearest samples odd columns, so the stripe correctly vanishes from the target,
 while the left-aligned resize had happened to hit it. The fixture stripe is now
 2 pixels wide.
 
+## 25b-2 — eleven boards re-run, re-swept and re-read (2026-11-27 to 2026-12-12)
+
+**The re-run.** 154 cells (11 boards x 14 backbones) through
+`STANDARDIZE=1 scripts/build_corpus.sh` on dgx1 V100s, in two Slurm chunks under
+the 100-job limit, staged under `results/corpus/parts/25b2/` and merged with
+`PARTS=... merge_corpus.sh` (619 → 773 records, still 20 groups). All finite,
+one fingerprint and one protocol per board.
+
+**`SUPERSEDED_PROTOCOLS`** lives in `group_comparable` (via
+`drop_superseded_protocols`), so every consumer sees the corrected boards with no
+edit. A backbone's old cell is dropped only when it has a corrected one, so a
+board half re-run shows two groups and refuses to render. **Its first draft
+required `target_resample` of `corner` and `orientation`**, whose derived
+targets are never resampled and so never carry it: neither board would have
+recognised its own re-run. Caught by checking every new record against the
+signature before merging; fixed, and tested.
+
+**The sweeps.** 770 records (5 seeds), swapped in for the eleven boards' old
+sweeps, which went to `results/controls/pre25b2/seeds/` (23b's precedent). The
+seed-0 gate passed on five boards at ~1e-7 and missed on six, with identical
+configuration. `results/controls/repro_25b2.jsonl` ran three cells twice back to
+back: identical runs differ by as much as the sweeps do, so it is
+non-determinism amplified by the higher learning rates. The maintainer chose to
+record measured floors in `SEED_ZERO_TOLERANCE` rather than chase determinism.
+
+**Controls fitted on the old boards** (scale, resolution) read them through
+`before_protocol_corrections()`, and the scale report takes its seed spreads from
+the archived sweeps; it reproduces 24b's table exactly.
+
+**The re-read.** About thirty guarded prose numbers moved, and an unguarded
+scan for superseded cell values found the ceiling table and a stale "first on
+three". Three correlational claims stopped holding on every re-fit; two were
+genuinely overturned and are marked re-read in their dated entries. Notable
+side result: `mae_vitb16` 13th → 8th on `scene_parsing`, a placement its
+`train_loss` had been read as confirming. A fit diagnostic rules out
+underfitting at the schedule used, not a schedule suited to one column's
+feature scale.
+
 ## 25b-1 — a learning rate per board for standardised features (2026-11-27, #172)
 
 **The rule came first.** The maintainer answered seven yes/no questions before

@@ -92,46 +92,52 @@ board is ordered by the first.
 
 | backbone | `miou` | `miou_per_image` | `pixel_acc` |
 | --- | --- | --- | --- |
-| `dinov2_vitb14` | **0.4959** | **0.3362** | **0.7344** |
-| `dinov2_vits14` | 0.4519 | 0.3014 | 0.7070 |
-| `siglip_vitb16` | 0.3534 | 0.1936 | 0.6242 |
-| `clip_vitb16` | 0.3490 | 0.2547 | 0.6458 |
-| `dino_vitb8` | 0.3451 | 0.1690 | 0.6497 |
-| `dino_vitb16` | 0.3087 | 0.1731 | 0.6152 |
-| `clip_vitb32` | 0.2918 | 0.2278 | 0.5969 |
-| `convnext_base` | 0.2906 | 0.1980 | 0.5787 |
-| `supervised_vitb16` | 0.2868 | 0.2122 | 0.5869 |
-| `clip_convnext_base` | 0.2174 | 0.1942 | 0.5313 |
-| `sam_vitb16` | 0.1888 | 0.1775 | 0.5551 |
-| `resnet50` | 0.1753 | 0.1676 | 0.5177 |
-| `mae_vitb16` | 0.1518 | 0.1857 | 0.5519 |
-| `resnet18` | 0.1381 | 0.1420 | 0.4865 |
+| `dinov2_vitb14` | **0.5036** | **0.3357** | **0.7421** |
+| `dinov2_vits14` | 0.4654 | 0.3085 | 0.7173 |
+| `clip_vitb16` | 0.3886 | 0.2355 | 0.6630 |
+| `dino_vitb8` | 0.3693 | 0.1755 | 0.6665 |
+| `siglip_vitb16` | 0.3648 | 0.1957 | 0.6307 |
+| `clip_convnext_base` | 0.3435 | 0.2149 | 0.6163 |
+| `dino_vitb16` | 0.3292 | 0.1797 | 0.6297 |
+| `mae_vitb16` | 0.3283 | 0.1973 | 0.6417 |
+| `clip_vitb32` | 0.3225 | 0.2170 | 0.6072 |
+| `supervised_vitb16` | 0.3072 | 0.1996 | 0.5962 |
+| `convnext_base` | 0.3048 | 0.1955 | 0.5887 |
+| `sam_vitb16` | 0.3018 | 0.1709 | 0.6073 |
+| `resnet50` | 0.2161 | 0.1402 | 0.5178 |
+| `resnet18` | 0.1907 | 0.1351 | 0.5016 |
 
 Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
 > **Read this first.** **Forty classes on 795 training images**, where the VOC board has twenty-one on 1,464 — so the absolute mIoU here is lower by construction and the two boards are not comparable as numbers, only as orderings. Most of these pixels are *stuff* (wall, floor, ceiling) rather than things, which is the question this probe asks that `semantic_segmentation` does not. It reads the frames `depth` and `surface_normal` already read, so a cluster comparison against those two is about the question rather than about the data.
 
-<sub>scene_parsing on test/test, protocol=visbench_scene_parsing, frozen [73d37f62]</sub>
+<sub>scene_parsing on test/test, protocol=visbench_scene_parsing+std, frozen [1b96f40d]</sub>
 <!-- /visbench:board -->
 
-**It ranks with the semantic boards, not with the ones it shares images with.**
-Mean Spearman over the same fourteen backbones is **+0.513** against the other
-eight high-level boards, +0.422 against mid-level and **+0.203** against the four
-low-level ones. Its strongest partners are `semantic_segmentation`
-(**+0.855**), `detection` (+0.811) and `fine_grained_classification`
-(**+0.714**); its weakest are `orientation` (+0.099), `classification` (+0.055)
-and `retrieval` (−0.007).
+**It ranks with the semantic boards and with the ones it shares images with,
+about equally.** Mean Spearman over the same fourteen backbones is **+0.473**
+against the other eight high-level boards, +0.575 against mid-level and +0.313
+against the four low-level ones. Its strongest partners are `depth` (+0.793),
+`detection` (+0.780) and `semantic_segmentation` (**+0.771**), with
+`fine_grained_classification` at **+0.723**; its weakest are `orientation`
+(+0.213), `classification` (−0.145) and `retrieval` (−0.213).
 
-That is worth sitting with, because this probe reads the **identical frames**
-`depth` and `surface_normal` read — and correlates with those two at +0.591 and
-+0.437, against +0.855 with a VOC board that shares no image with it. On this
-pair of boards the *question* dominates the *data*. It is the complement of
-{doc}`the split control </guides/reading-a-board>` rather than a contradiction:
-that control showed a board's cluster can move when its split moves; this shows
-the split alone does not decide it.
+This probe reads the **identical frames** `depth` and `surface_normal` read, and
+until 25b-2 it agreed far more with a VOC board that shares no image with it
+(+0.855) than with those two (+0.591 and +0.437) — which read as the *question*
+dominating the *data*. **That reading did not survive 25b-2**: with targets
+aligned and features standardised before the head, `depth` (**+0.793**) now
+edges `semantic_segmentation` (+0.771), and the re-fit audit finds the margin
+indistinguishable from zero on every seed draw. Part of the old gap was each
+backbone's feature scale, which these two boards were reading differently. The
+split control still stands — a board's cluster *can* move with its split — but
+this pair no longer shows the split alone failing to decide it.
 
-**`mae_vitb16` is thirteenth of fourteen here** and first on three other boards —
-and its `train_loss` is 1.5951 against `dinov2_vitb14`'s 0.7238, so that is the
-representation rather than an unconverged fit. Checking the fit before reading a
-low score is the rule the `training` field exists for.
+**`mae_vitb16` is eighth of fourteen here, and was thirteenth before 25b-2.**
+Its `train_loss` (0.9364 against `dinov2_vitb14`'s 0.6523) was the evidence the
+low place was the representation rather than the fit; standardising its features
+moved it five places, so a good part of it was feature scale — the artefact the
+24b scale control found, reaching a backbone that control never moved. **A fit
+diagnostic rules out underfitting at the schedule used, not an optimiser that
+suits one column's scale and not another's.**
 

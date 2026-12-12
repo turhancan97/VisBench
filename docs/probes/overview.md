@@ -79,7 +79,7 @@ down should be read.
 
 Across the fourteen backbones, the size of the feature grid correlates with every
 dense board — +0.936 with `generic_segmentation`, +0.833 with `surface_normal`,
-+0.793 with `depth` — while embedding width correlates with essentially nothing
++0.690 with `depth` — while embedding width correlates with essentially nothing
 (-0.48 to +0.63 across all boards, no consistent sign). Reproduce with
 `scripts/analyse_board_correlates.py --section structure`. Grid size is the
 *strongest* structural correlate on eleven of the twelve dense heads that read
@@ -121,7 +121,9 @@ now leads only `depth`, where the grid accounts for 6.5% of its lead over
 leads `surface_normal`), so there is no lead there for resolution to explain.
 An earlier version of this page apportioned a `generic_segmentation` lead too;
 that lead existed only while nine columns were fed a twice-cropped frame,
-which 23a fixed.
+which 23a fixed. The control's cells were measured on the boards as they stood
+before 25b-2 (raw features, targets resampled the old way); the leaders named
+here are the same on the corrected boards.
 
 The control spans 256 to 196 tokens where the corpus correlation spans 49 to
 256, so it bounds the comparison that was confounded and says nothing about the
@@ -141,9 +143,9 @@ frames on the three grids the corpus backbones produce at 224px:
 | target | 16 (ViT/14) | 14 (ViT/16) | 7 (ResNet) |
 |---|---|---|---|
 | `corner` | 0.8316 | 0.8053 | 0.6685 |
-| `keypoints2d` | 0.6976 | 0.6674 | 0.4728 |
-| `edge` | 0.6336 | 0.6106 | 0.4977 |
-| `occlusion_edge` | 0.5301 | 0.5150 | 0.4336 |
+| `keypoints2d` | 0.6877 | 0.6585 | 0.4710 |
+| `edge` | 0.6351 | 0.6119 | 0.4986 |
+| `occlusion_edge` | 0.5313 | 0.5161 | 0.4346 |
 | `orientation` (deg, lower better) | 11.02 | 12.18 | 18.57 |
 
 So a ResNet is scored on `corner` against a ceiling a fifth lower than a
@@ -191,13 +193,13 @@ clusters that ignore each other**:
 
 | pair | rho |
 | --- | --- |
-| detection / semantic_segmentation | **+0.789** |
+| detection / semantic_segmentation | **+0.877** |
 | classification / retrieval | **+0.796** |
 | detection / scene_classification | **+0.578** |
-| scene_classification / semantic_segmentation | +0.349 |
-| classification / semantic_segmentation | +0.079 |
+| scene_classification / semantic_segmentation | +0.363 |
+| classification / semantic_segmentation | −0.108 |
 | classification / scene_classification | +0.077 |
-| retrieval / semantic_segmentation | +0.007 |
+| retrieval / semantic_segmentation | −0.121 |
 | classification / detection | −0.191 |
 | detection / retrieval | −0.209 |
 | retrieval / scene_classification | −0.257 |
@@ -219,21 +221,23 @@ mean over them describes nothing. Read them individually.
 
 This clustering is **not** an artefact of which images each probe reads, which
 is the first thing to suspect since `detection` and `semantic_segmentation`
-both run on VOC. `semantic_segmentation` and `generic_segmentation` read the
-*same 1449 images* through the same head, and they agree less than either
-pair that reads different frames (+0.464, against +0.789 and +0.503), while
-`instance_segmentation` on those same images agrees with semantic segmentation
-least of all (+0.358). Off VOC, `generic_segmentation` reaches
-`surface_normal` (+0.881), `depth` (+0.864) and `occlusion_edge` (+0.789) on
-NYUv2 and Taskonomy. And the three probes that share Imagenette average
-+0.196, the lowest figure of any shared corpus here.
+both run on VOC. Sharing images is not necessary for agreement: off VOC,
+`generic_segmentation` reaches `occlusion_edge` (+0.978) and `surface_normal`
+(+0.938) on Taskonomy and NYUv2, more than any VOC board but one. Nor is it
+sufficient: the three probes that share Imagenette average +0.196, the lowest
+figure of any shared corpus here. **One argument this page used to make no
+longer holds.** Before 25b-2 the weakest of the six VOC pairs was one that reads
+the *same 1449 images* (`instance_segmentation` / `semantic_segmentation`,
++0.358); with standardised features the three same-image pairs sit at +0.653,
++0.679 and +0.912, and the weakest VOC pair is now `detection` /
+`generic_segmentation` (+0.512), which read different images.
 
 The low-level tier, by contrast, is *one* cluster, and `orientation` (the
 fifteenth board) tightened it. That is worth a note: the
 orientation *target* is near-independent of every other probe's per pixel — it
 is a phase, and `|r|` with the `edge` and `corner` targets is under 0.09 — yet
-its *board* ranks backbones almost exactly like `keypoints2d` (rho **+0.921**),
-`corner` (+0.921) and `edge` (+0.868). Target independence and board independence
+its *board* ranks backbones almost exactly like `edge` (rho +0.956),
+`keypoints2d` (**+0.952**) and `corner` (+0.952). Target independence and board independence
 are different things: a backbone that is good at localised geometric structure
 is good at all of it, magnitude and phase alike, even though those are different
 quantities.

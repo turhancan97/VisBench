@@ -32,10 +32,20 @@ GUIDE = ROOT / "docs" / "guides" / "reading-a-board.md"
 #: few enough for the fast suite.
 DRAWS = 300
 
-#: The one claim 22b found unsupported, and why it is listed rather than
-#: derived: the prose was rewritten around it, so if it ever becomes robust the
-#: correction is what needs revisiting.
-FAILING = {"vehicle_closest_is_place"}
+#: The claims that do not hold on every draw, and why they are listed rather
+#: than derived: the prose was rewritten around each, so if one ever becomes
+#: robust its correction is what needs revisiting.
+#:
+#:   * `vehicle_closest_is_place` -- the superlative 22b corrected.
+#:   * `tier_high` -- published as "within noise"; holds on ~91% of draws.
+#:   * `scene_parsing_question`, `voc_same_image_weakest` -- overturned by
+#:     25b-2's standardised boards (CORPUS_FINDINGS.md, the correlation entry).
+FAILING = {
+    "vehicle_closest_is_place",
+    "tier_high",
+    "scene_parsing_question",
+    "voc_same_image_weakest",
+}
 
 
 @pytest.fixture(scope="module")
@@ -85,7 +95,7 @@ def test_the_claim_count_matches_the_prose(audit):
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     assert f"**{holding} of the {total} claims tested hold on every" in findings
     # The guide spells them out; a new claim must update both files and this map.
-    spelled = {15: "fifteen", 16: "sixteen"}
+    spelled = {12: "twelve", 15: "fifteen", 16: "sixteen"}
     assert f"Of the {spelled[total]} correlational readings tested, {spelled[holding]} hold" in (
         guide
     )

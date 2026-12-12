@@ -703,3 +703,90 @@ def test_hardware_is_not_a_metric():
     record = make_record(hardware={"device": "cuda", "gpu": "Tesla V100-SXM2-32GB"})
     assert "hardware" not in record.metrics
     assert "gpu" not in record.metrics
+
+
+# --------------------------------------------------------------------------
+# 25b-2: boards re-measured under a corrected protocol (#172, #173)
+# --------------------------------------------------------------------------
+
+
+def _corrected(**overrides) -> ResultRecord:
+    return make_record(
+        task_params={"protocol": "visbench_semantic_seg+std", "epochs": 10, "standardize": True},
+        dataset_params={"target_resample": "pil_nearest"},
+        dataset_fingerprint="cafef00d",
+        **overrides,
+    )
+
+
+def test_a_corrected_cell_replaces_the_old_one_on_its_board():
+    from visbench.results.leaderboard import drop_superseded_protocols
+
+    old, new = make_record(), _corrected()
+    assert drop_superseded_protocols([old, new]) == [new]
+    groups = group_comparable([old, new])
+    assert len(groups) == 1
+    assert next(iter(groups.values())) == [new]
+
+
+def test_an_old_cell_without_a_correction_beside_it_is_kept():
+    """Until a column is re-run its old cell is the only measurement there is;
+    a board half re-run then shows two groups and refuses, rather than mixing."""
+    from visbench.results.leaderboard import drop_superseded_protocols
+
+    old_other = make_record(backbone="resnet18", backbone_key="timm/resnet18")
+    new = _corrected()
+    assert set(map(id, drop_superseded_protocols([old_other, new]))) == {id(old_other), id(new)}
+    assert len(group_comparable([old_other, new])) == 2
+
+
+def test_a_record_with_only_half_the_signature_is_not_the_correction():
+    """Aligned but unstandardised is not 25b-2's semantic_segmentation board."""
+    from visbench.results.leaderboard import carries_successor_protocol
+
+    half = make_record(dataset_params={"target_resample": "pil_nearest"})
+    assert not carries_successor_protocol(half)
+
+
+def test_surface_normal_needs_only_the_alignment():
+    from visbench.results.leaderboard import carries_successor_protocol
+
+    aligned = make_record(task="surface_normal", dataset_params={"target_resample": "pil_nearest"})
+    assert carries_successor_protocol(aligned)
+
+
+def test_unlisted_tasks_are_untouched():
+    from visbench.results.leaderboard import drop_superseded_protocols
+
+    old = make_record(task="detection")
+    new = make_record(task="detection", dataset_params={"target_resample": "pil_nearest"})
+    assert drop_superseded_protocols([old, new]) == [old, new]
+
+
+def test_the_listed_tasks_are_the_eleven_25b2_reruns():
+    from visbench.results.leaderboard import SUPERSEDED_PROTOCOLS
+
+    assert set(SUPERSEDED_PROTOCOLS) == {
+        "corner",
+        "depth",
+        "edge",
+        "generic_segmentation",
+        "keypoints2d",
+        "occlusion_edge",
+        "orientation",
+        "scene_parsing",
+        "semantic_segmentation",
+        "surface_normal",
+        "instance_segmentation",
+    }
+
+
+def test_derived_target_boards_are_superseded_by_standardisation_alone():
+    """corner and orientation never resample a target, so #173 leaves no mark."""
+    from visbench.results.leaderboard import carries_successor_protocol
+
+    corner = make_record(
+        task="corner",
+        task_params={"protocol": "visbench_shi_tomasi_regression+std", "standardize": True},
+    )
+    assert carries_successor_protocol(corner)

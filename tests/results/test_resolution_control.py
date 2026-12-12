@@ -18,7 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from visbench.results.leaderboard import comparability_key, latest_per_backbone
+from visbench.results.leaderboard import (
+    before_protocol_corrections,
+    comparability_key,
+    latest_per_backbone,
+)
 from visbench.results.writer import read_records
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,6 +71,9 @@ def test_the_control_is_rankable_against_the_corpus(control, corpus):
     the comparison in the README would be meaningless rather than merely
     unpublished.
     """
+    # Against the boards it was fitted on: the control predates 25b-2, whose
+    # corrected cells sit beside the old ones in the append-only corpus.
+    corpus = before_protocol_corrections(corpus)
     for record in control:
         against = [r for r in corpus if r.task == record.task]
         assert against, f"no corpus board for {record.task}"
@@ -82,6 +89,7 @@ def test_the_control_adds_a_row_rather_than_evicting_one(control, corpus):
     and `latest_per_backbone` -- which keeps the newest per name -- would have
     dropped the corpus's 224px number from all five boards.
     """
+    corpus = before_protocol_corrections(corpus)
     for task in MEASURED:
         rows = [r for r in corpus if r.task == task]
         merged = latest_per_backbone(rows + [r for r in control if r.task == task])

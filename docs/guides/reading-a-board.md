@@ -13,17 +13,15 @@ corrected, is in
 
 ## "Which backbone is best" is not a well-formed question
 
-`mae_vitb16` is first on **three** of the twenty boards and last on **five**. A
+`mae_vitb16` is first on **two** of the twenty boards and last on **five**. A
 summary that picks a winner is discarding the result — the whole point of
 twenty boards is that a representation is good *at things*, not good.
 
 ## A placement is not automatically a result
 
-Of the twenty boards, **18 first places and 15 last places survive a paired
-re-fit** at five seeds. Two leads do not: `generic_segmentation`, where
-`dino_vitb8` leads `dinov2_vitb14` at **t = +0.66** — as close to a coin flip as
-this corpus gets — and `fine_grained_classification` at +1.64, against a
-critical value of 2.776. Five last places are tied, four of them a ResNet
+Of the twenty boards, **19 first places and 15 last places survive a paired
+re-fit** at five seeds. One lead does not: `fine_grained_classification`, at
+**t = +1.64** against a critical value of 2.776. Five last places are tied, four of them a ResNet
 against the row above.
 
 So a count of placements weighs a coin flip the same as a twenty-sigma lead,
@@ -37,10 +35,12 @@ prints for every board.
 
 Every coefficient on these pages compares two boards that were each fitted once.
 Re-fitted over the five committed seeds, a board-pair rho moves by a median of
-**0.09**, and 20 of 187 pairs change sign, though none of those published
-at |rho| ≥ 0.5 does. Of the sixteen correlational readings tested, fifteen hold
-on every re-fit. **The one that fails is a superlative**: a board's "closest
-partner" chosen between two coefficients a re-fit does not keep apart. So
+**0.05**, and 10 of 187 pairs change sign, though none of those published
+at |rho| ≥ 0.5 does. Of the sixteen correlational readings tested, twelve hold
+on every re-fit. **One that fails is a superlative**: a board's "closest
+partner" chosen between two coefficients a re-fit does not keep apart. One was
+always "within noise", and two were overturned when 25b-2 standardised the
+dense boards — a reading is a fact about the boards it was measured on. So
 quote "A agrees with B more than with C" when that margin survives, and never a
 single closest partner without checking the range.
 [`scripts/analyse_correlation_seeds.py`](https://github.com/turhancan97/VisBench/blob/main/scripts/analyse_correlation_seeds.py)

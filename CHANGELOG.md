@@ -9,6 +9,26 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ## [Unreleased]
 
+### Changed
+
+- **Eleven boards re-measured: the dense boards are standardised, and every
+  dense target sits on its image** (#172, #173, step 25b-2). Nine dense boards
+  (`depth`, `generic_segmentation`, `semantic_segmentation`, `scene_parsing`,
+  `edge`, `keypoints2d`, `occlusion_edge`, `corner`, `orientation`) now run
+  with features standardised before the linear head, at the learning rate
+  25b-1 chose for each, and protocol `<name>+std`. `surface_normal` and
+  `instance_segmentation` keep their protocol, with targets aligned. All 154
+  cells were re-run and re-swept at five seeds. **These boards' numbers
+  change**: scores rise on all nine standardised boards, `mae_vitb16` loses
+  `occlusion_edge` to `dinov2_vitb14`, five last places move, and the swept
+  boards separate better (174 of 208 adjacent pairs ordered, up from 152).
+  Two published readings are withdrawn (`scene_parsing` ranking with the VOC
+  board over its own frames; the weakest VOC pair reading shared images), and
+  six standardised boards reproduce to a measured floor rather than ~1e-7:
+  quote them to three decimals, `orientation` to 0.1 deg. The old cells stay in
+  the append-only corpus; `SUPERSEDED_PROTOCOLS` decides which one a board
+  shows. Details in `CORPUS_FINDINGS.md`.
+
 ### Added
 
 - **An opt-in feature standardiser for the ten dense probes** (#172, step 25a):

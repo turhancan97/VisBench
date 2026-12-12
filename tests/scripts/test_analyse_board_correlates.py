@@ -232,7 +232,7 @@ def test_every_board_in_the_corpus_has_a_source(script):
 
 
 def test_sharing_images_is_not_what_makes_two_boards_agree(script):
-    """The VOC confound test, **reformulated at 14a-4 because the old one broke.**
+    """The VOC confound test, **reformulated at 14a-4, and again at 25b-2.**
 
     Until the seventeenth board there were two boards on the identical 1449
     images and this test asserted two things: that their pair was the weakest of
@@ -275,15 +275,18 @@ def test_sharing_images_is_not_what_makes_two_boards_agree(script):
     trio = [rho(a, b) for i, a in enumerate(same) for b in same[i + 1 :]]
     assert len(trio) >= 3, "this finding needs at least three same-image boards"
 
-    # Not sufficient: identical pixels span most of the achievable range, and
-    # the weakest VOC pair of all is one of them.
-    assert max(trio) - min(trio) > 0.4, f"same-image pairs span only {max(trio) - min(trio):.3f}"
+    # The "not sufficient" half, as VOC used to show it, did NOT survive 25b-2:
+    # before it the three same-image pairs spanned +0.378 to +0.909 and the
+    # weakest of all six VOC pairs was one of them; on the standardised boards
+    # they sit at +0.653 to +0.912 and the weakest VOC pair reads different
+    # images. Pinned as overturned, so the prose cannot quietly bring it back;
+    # "not sufficient" now rests on Imagenette alone (the next test).
     voc = sorted(t for t in boards if script.SOURCE_IMAGES[t] == "VOC")
     voc_pairs = {(a, b): rho(a, b) for i, a in enumerate(voc) for b in voc[i + 1 :]}
     weakest = min(voc_pairs, key=lambda k: voc_pairs[k])
-    assert set(weakest) <= script.SAME_IMAGES, (
-        f"the weakest VOC pair is {weakest}, which no longer reads identical images -- "
-        "the 'not sufficient' half of this finding needs re-deriving"
+    assert not set(weakest) <= script.SAME_IMAGES, (
+        f"the weakest VOC pair {weakest} reads identical images again -- the prose "
+        "says 25b-2 overturned that; re-derive it"
     )
 
     # Not necessary: agreement at the same level is reached across datasets.

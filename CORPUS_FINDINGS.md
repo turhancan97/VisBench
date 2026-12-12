@@ -13,7 +13,9 @@ them rather than only the conclusions.
 
 **The single most important one, if you read nothing else:** "which backbone is
 best" is not a well-formed question against this corpus. `mae_vitb16` is first
-on three of the twenty boards and last on five. It was first on five until 23a
+on two of the twenty boards and last on five. It was first on three until 25b-2
+standardised the dense features and handed `occlusion_edge` to `dinov2_vitb14`,
+and on five until 23a
 removed the timm double crop, which handed `edge` and `orientation` to
 `dino_vitb8` — and `orientation` was a lead 22a had called *solid*, which is what
 a re-fit cannot see: it measures noise, not a bias every seed shares. A summary
@@ -33,11 +35,12 @@ Three standing cautions apply to everything below:
 - **A placement is not automatically a result, and a count of placements
   weighs a coin flip the same as a twenty-sigma lead** (22a;
   `scripts/analyse_placements.py` reprints it; re-fitted on the corrected
-  boards by 23b; unchanged by 24b's fourteenth column). Of the twenty boards,
-  **18 first places and 15 last places survive a paired re-fit**. Two leads do
-  not — `generic_segmentation`'s new
-  `dino_vitb8` lead over `dinov2_vitb14` at **t = +0.66**, and
-  `fine_grained_classification` at +1.64 — and no placement is reversed. On the
+  boards by 23b; unchanged by 24b's fourteenth column; re-fitted again on 25b-2's
+  standardised boards). Of the twenty boards, **19 first places and 15 last
+  places survive a paired re-fit**. One lead does not —
+  `fine_grained_classification` at +1.64 — and no placement is reversed.
+  `generic_segmentation`'s `dino_vitb8` lead was the other tie (t = +0.66) until
+  25b-2 standardised its features; it is now ordered at t = +31.25. On the
   cropped boards it was 17 and 13, with `edge` a coin flip at t = +0.11 and
   `relative_pose`'s last place reversed; both were the crop. So quote a lead
   with its verdict, and treat "first on
@@ -46,20 +49,27 @@ Three standing cautions apply to everything below:
   been re-read on the seed sweeps** (22b;
   [`scripts/analyse_correlation_seeds.py`](scripts/analyse_correlation_seeds.py)
   reprints it, no GPU; re-run on the corrected boards by 23b, and at fourteen
-  columns by 24b). The corpus holds
+  columns by 24b, and on 25b-2's standardised boards). The corpus holds
   one seed per cell, so every coefficient here was a single draw. Re-fitting
   each board at its five committed seeds, a board-pair rho moves by a median
-  **0.088** (at most 0.360), and **20 of 187** movable pairs change sign — but
-  **none of the 77 published at |rho| ≥ 0.5**. The published draws are **not
-  biased high**: they sit at a mean percentile of **0.57** in their own ranges,
-  where any one seed read as the published draw gives 0.43-0.56 — the published
-  cells *are* seed 0, the highest of the five, and one seed in five has to be.
-  (22b read 0.50 against a band of 0.45-0.55 that nobody had measured the
-  statistic's scatter against; the null is the comparison.) **15 of the 16
-  claims tested hold on every
+  **0.053** (0.088 before 25b-2), and **10 of 187** movable pairs change sign
+  (20 before) — but **none of the 87 published at |rho| ≥ 0.5**. Standardising
+  the dense boards made their correlations steadier as well as their
+  placements. The published draws are **not biased high**: they sit at a mean
+  percentile of **0.55** in their own ranges, where any one seed read as the
+  published draw gives 0.46-0.56. (22b read 0.50 against a band of 0.45-0.55
+  that nobody had measured the statistic's scatter against; the null is the
+  comparison.) **12 of the 16 claims tested hold on every
   draw**, the two-cluster split, the instance and pose readings and the
-  shared-dataset rebuttal among them. **One fails**, and it is a superlative:
-  `vehicle_classification`'s closest partner (see its entry). Two structural
+  two surviving halves of the shared-dataset rebuttal among them. **Four do
+  not.** One is the superlative 22b already corrected,
+  `vehicle_classification`'s closest partner. One is `tier_high`, whose margin
+  was published as "within noise" and holds on 91% of draws, which is what
+  that wording says. **Two were overturned by 25b-2**: `scene_parsing` no
+  longer agrees more with VOC semantic segmentation than with the boards that
+  read its own frames (seed-mean margin −0.018, never positive), and the
+  weakest of the six VOC pairs is no longer a same-image pair (−0.101). Both
+  are corrected where they are made. Two structural
   details moved, both noted where they are made. The general lesson matches
   22a's: **a margin survives a re-fit, and a superlative between two near-equal
   numbers does not** — so quote "A ranks with B more than with C", not "B is
@@ -147,6 +157,48 @@ Three standing cautions apply to everything below:
 
 ---
 
+
+- **25b-2 re-measured eleven boards, and the standardised dense boards are
+  the more readable ones** (2026-12-12; #172, #173). Nine dense boards were
+  re-run with features standardised per channel before a linear head, at a
+  learning rate chosen per board on a held-out training slice (25b-1), and
+  `surface_normal` and `instance_segmentation` with targets resampled onto
+  their images (#173) but otherwise as published. `SUPERSEDED_PROTOCOLS`
+  lets each corrected cell replace its old one; the old cells stay in the
+  corpus, and `before_protocol_corrections()` reads the boards as they were.
+  What changed:
+
+  - **Scores rise on all nine standardised boards** (mean over the fourteen
+    columns from +0.024 on `generic_segmentation` to +0.073 mIoU on
+    `semantic_segmentation`; `orientation` 1.24 deg better), most for the
+    columns whose raw feature scale held their fit back. `surface_normal` and
+    `instance_segmentation` move by under 0.05 deg and 0.003 mAP.
+  - **The boards order better.** Re-swept at five seeds, adjacent pairs go
+    from 152 to **174 ordered of 208** with none reversed, and a board-pair
+    rho moves by a median 0.053 between seeds instead of 0.088. A fit that no
+    longer depends on each column's feature scale is a less noisy one between
+    columns.
+  - **Leaders barely move; the bottom does.** Nineteen of twenty first places
+    are unchanged; `occlusion_edge` passes from `mae_vitb16` to
+    `dinov2_vitb14`, so MAE leads **two** boards now. Five last places change:
+    three pass from `clip_convnext_base` or `sam_vitb16` to a ResNet — the
+    columns 24b showed the raw fit was penalising — and two between the two
+    ResNets.
+  - **Two published readings did not survive**: `scene_parsing` no longer
+    agrees more with VOC semantic segmentation than with the boards on its own
+    frames, and the weakest VOC pair no longer reads shared images. Both are
+    marked re-read in their entries. `mae_vitb16` rises from 13th to 8th on
+    `scene_parsing` — a low place its `train_loss` had been read as confirming.
+  - **Six standardised boards reproduce to a measured floor, not to ~1e-7.**
+    Two identical runs on one V100 differ by up to 4.5e-4 on `depth`, 1.3e-4
+    on `corner` and 1.2e-2 deg on `orientation`
+    (`results/controls/repro_25b2.jsonl`): the higher learning rates amplify
+    GPU non-determinism. **Quote `depth`, `corner`, `edge`, `keypoints2d` and
+    `occlusion_edge` to three decimals and `orientation` to 0.1 deg.**
+    `generic_segmentation`, `semantic_segmentation` and `scene_parsing` are
+    standardised too and still reproduce to ~1e-7.
+  - `surface_normal` stays unstandardised: no learning rate brought it level
+    with its raw fit (#201).
 
 - **`clip_convnext_base` is the fourteenth column, and on three dense boards
   its placement is set by its feature *scale*, not only by what its features
@@ -328,6 +380,13 @@ Three standing cautions apply to everything below:
   complement of the split control rather than a contradiction of it: that
   control showed a board's cluster can move when its split moves, and this
   shows the split alone does not decide it.
+
+  > **Re-read (25b-2): overturned.** On the standardised, target-aligned
+  > boards `scene_parsing` agrees with `depth` at **+0.793** and with
+  > `semantic_segmentation` at **+0.771**, and the re-fit audit finds the
+  > margin never positive on any seed draw (seed-mean −0.018). Part of the old
+  > gap was feature scale, read differently by the two boards. The question no
+  > longer visibly dominates the data here; quote this pair as tied.
 
   **It also replicates the two-cluster split of `high_level`** on a new board.
   `scene_parsing` sits with the *localised* cluster — semantic segmentation,
@@ -521,9 +580,13 @@ Three standing cautions apply to everything below:
   by 21b, 2026-09-21; re-fitted on the corrected boards by 23b; the tables are in `results/controls/README.md`, reprinted by
   `scripts/analyse_seeds.py <probe>`).
   Every trained board has now been re-fitted at five seeds across all fourteen
-  backbones: **152 of 208 adjacent pairs ordered, 56 tied, 0 reversed** (24b;
-  143, 49 and 0 of 192 at thirteen columns on the corrected boards, 23b; 126,
-  63 and 3 on the cropped ones).
+  backbones: **174 of 208 adjacent pairs ordered, 34 tied, 0 reversed** (25b-2,
+  after eleven dense boards were re-swept on aligned targets and, for nine,
+  standardised features; 152, 56 and 0 at 24b; 143, 49 and 0 of 192 at thirteen
+  columns on the corrected boards, 23b; 126, 63 and 3 on the cropped ones).
+  **Standardising made the dense boards markedly more orderable** — 22 more
+  pairs separate — because a fit that no longer depends on each column's feature
+  scale is also a less noisy one between columns.
 
   **The three reversals below were all on the cropped boards, and 23b's
   re-fit orders or ties every one** — so the honest statement is now that no
@@ -548,9 +611,9 @@ Three standing cautions apply to everything below:
   pairs, against **13 of 13** for `scene_parsing` and `semantic_segmentation`.
   So "a quarter" is a corpus average and not a per-board rate.
 
-  **On 12 of 16 boards the largest *unordered* gap exceeds the smallest
-  *ordered* one**, so on three boards in four no threshold on the gap could sort
-  the pairs even in principle. **Nor does a board's spread predict how many
+  **On 8 of 16 boards the largest *unordered* gap exceeds the smallest
+  *ordered* one** (12 of 16 before 25b-2), so on half the boards no threshold on
+  the gap could sort the pairs even in principle. **Nor does a board's spread predict how many
   pairs it orders** — `classification`, `fine_grained_classification` and
   `vehicle_classification` each order 9 of 13, the first on a spread of 0.0398
   and the other two on spreads ten times wider, because the per-row scatter
@@ -562,11 +625,11 @@ Three standing cautions apply to everything below:
 - **Last place is a much weaker claim than first place, and the prose treats
   them as equals** (22a, 2026-09-21; `scripts/analyse_placements.py`). Applying
   the sweeps to the two placements this file actually quotes, on the corrected
-  boards (23b): **18 of 20 first places survive a paired re-fit, against 15 of
-  20 last places.** Two leads are only tied — `generic_segmentation`'s
-  `dino_vitb8` over `dinov2_vitb14` (**t = +0.66**) and
-  `fine_grained_classification` (+1.64) — and at the bottom five are tied, four
-  of them `resnet18` or `resnet50` against the row above. 22a, on the cropped
+  boards (23b, and again after 25b-2): **19 of 20 first places survive a paired
+  re-fit, against 15 of 20 last places.** One lead is only tied —
+  `fine_grained_classification` (+1.64); `generic_segmentation`'s was too
+  (t = +0.66) until 25b-2 ordered it (+31.25) — and at the bottom five are tied,
+  four of them a ResNet against the row above. 22a, on the cropped
   boards, read 17 and 13 with `edge` a coin flip (t = +0.11) and
   `relative_pose`'s last place reversed (−3.06); the crop fix ordered both.
 
@@ -1198,7 +1261,7 @@ Three standing cautions apply to everything below:
   **n=3 CNNs**, so two of those rho values are one swap each, and the gains are
   the more solid half of this finding.
 
-- **`mae_vitb16` is first on three of the twenty boards and last on five, and
+- **`mae_vitb16` is first on two of the twenty boards and last on five, and
   this is the corpus finally demonstrating what the taxonomy claims** (10b,
   2026-08-14; **counts re-read off the board at twelve backbones, 10e**; scene
   board added 2026-08-28, `orientation` and `fine_grained_classification`
@@ -1783,6 +1846,14 @@ Three standing cautions apply to everything below:
   +0.881 (surface_normal), +0.867 (depth) and +0.853 (corner) on **NYUv2 and
   Taskonomy**, so that level of agreement is reachable with no shared pixels at
   all. So not necessary.
+
+  > **Re-read (25b-2): the "not sufficient" half is overturned; "not
+  > necessary" stands.** On the standardised boards the three same-image pairs
+  > sit at +0.653, +0.679 and +0.912, and the weakest of the six VOC pairs is
+  > `detection` / `generic_segmentation` (+0.512), which read different images.
+  > `generic_segmentation` still reaches `occlusion_edge` (+0.978) and
+  > `surface_normal` (+0.938) off VOC. "Not sufficient" now rests on the
+  > Imagenette trio (+0.196), not on VOC.
 
   **What the three same-image boards differ in is what they are sensitive to.**
   Against feature grid they read `generic_segmentation` **+0.958**,

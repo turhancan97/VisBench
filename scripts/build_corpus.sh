@@ -151,10 +151,37 @@ mkdir -p "$(dirname "$RESULTS")"
 # a loop: a hard failure here would abandon the probes after it.
 ZERO_SHOT="retrieval correspondence similarity"
 
+# STANDARDIZE=1 (#172, step 25b-2) runs the nine dense boards that cleared
+# 25b-1's bar with --standardize at the learning rate that sweep chose for
+# each. The rates are copied from CHOSEN_RATES in
+# scripts/analyse_lr_sweep.py, which recomputes them from
+# results/controls/lr_sweep.jsonl; tests/scripts/test_corpus_scripts.py pins
+# this table equal to that one, so the two cannot drift. Every other probe --
+# surface_normal included, which failed the bar (#201) -- runs exactly as
+# without it.
+STANDARDIZE=${STANDARDIZE:-}
+declare -A STANDARDIZED_LR=(
+  [corner]=0.01
+  [depth]=0.02
+  [edge]=0.005
+  [generic_segmentation]=0.01
+  [keypoints2d]=0.01
+  [occlusion_edge]=0.002
+  [orientation]=0.005
+  [scene_parsing]=0.002
+  [semantic_segmentation]=0.005
+)
+
 run() {
   local probe=$1; shift
   local cache_args=()
   [[ -n "$VISBENCH_CACHE" ]] && cache_args=(--cache "$VISBENCH_CACHE")
+
+  # Appended after the probe's own flags, so --lr here overrides any default.
+  local std_args=()
+  if [[ -n "$STANDARDIZE" && -n "${STANDARDIZED_LR[$probe]:-}" ]]; then
+    std_args=(--standardize --lr "${STANDARDIZED_LR[$probe]}")
+  fi
 
   local push_args=()
   if [[ -n "$PUSH_TO" ]]; then
@@ -186,12 +213,12 @@ run() {
       echo "=== $label"
 
       if [[ -n "$DRY_RUN" ]]; then
-        echo "visbench run $probe --backbone $backbone $* ${seed_args[*]} ${cache_args[*]} ${push_args[*]} --results $RESULTS"
+        echo "visbench run $probe --backbone $backbone $* ${std_args[*]} ${seed_args[*]} ${cache_args[*]} ${push_args[*]} --results $RESULTS"
         continue
       fi
       # Deliberately not `set -e`-fatal: one probe failing should not discard the
       # runs already appended. The summary at the end reports what is missing.
-      visbench run "$probe" --backbone "$backbone" "$@" \
+      visbench run "$probe" --backbone "$backbone" "$@" "${std_args[@]}" \
         "${seed_args[@]}" "${cache_args[@]}" "${push_args[@]}" --results "$RESULTS" || \
         echo "!!! FAILED: $label" >&2
     done

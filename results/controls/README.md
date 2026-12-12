@@ -164,6 +164,28 @@ schedule would trade one optimiser artefact for another**, so 25b first has to
 choose a schedule for standardised features, by a rule that is the same for
 every backbone.
 
+## `repro_25b2.jsonl` — how exactly a standardised board reproduces (25b-2)
+
+**6 records: three cells, each run twice back to back on one V100** with the
+exact 25b-2 corpus command (`STANDARDIZE=1 scripts/build_corpus.sh`). 25b-2's
+seed sweeps reproduced their corpus cells at seed 0 to ~1e-7 on five boards,
+but on six they landed further off with an identical configuration and a
+slightly different `train_loss`. This control asks whether that is the
+configuration or the hardware:
+
+| cell | run 1 | run 2 | run-to-run | worst seed-0 delta on that board |
+| --- | --- | --- | --- | --- |
+| `orientation` / `resnet18` (deg) | 28.2181 | 28.2059 | 1.2e-2 | 5.9e-2 |
+| `depth` / `clip_convnext_base` (d1) | 0.68090 | 0.68044 | 4.5e-4 | 4.3e-4 |
+| `corner` / `resnet50` | 0.47090 | 0.47077 | 1.3e-4 | 9.8e-5 |
+
+**Identical runs disagree by as much as the sweep does**, so the seed-0 deltas
+are GPU non-determinism, amplified by a standardised fit at 4-40x probe3d's
+learning rate, not a different configuration. `SEED_ZERO_TOLERANCE` in
+`tests/results/test_seed_sweeps.py` carries these measured floors. Every
+delta is a small fraction of the column's seed spread except on
+`orientation`, whose metric was already ill-conditioned.
+
 ## `target_alignment.json` — dense targets moved onto their images (#173)
 
 **Not records: one row of measurements per board**, from
@@ -913,16 +935,21 @@ appending), and kept the four unchanged columns' rows. The cropped sweeps are in
 
 | | |
 | --- | --- |
-| adjacent pairs **ordered** | 152 |
-| **tied** — not separable at five seeds | 56 |
+| adjacent pairs **ordered** | 174 |
+| **tied** — not separable at five seeds | 34 |
 | **reversed** — the board's order is the minority outcome | **0** |
-| boards where the largest *unordered* gap exceeds the smallest *ordered* one | **12 of 16** |
+| boards where the largest *unordered* gap exceeds the smallest *ordered* one | **8 of 16** |
 
-At thirteen columns (23b) it was 143, 49 and 0; on the cropped boards 126, 63
-and 3, and 11 of 16. **The corrected
+**Re-swept again by 25b-2** for the eleven boards it re-ran (aligned targets,
+and standardised features on nine; the previous sweeps of those boards are in
+`pre25b2/seeds/`). At 24b it was 152, 56 and 0, and 12 of 16; at thirteen
+columns (23b) 143, 49 and 0; on the cropped boards 126, 63 and 3, and 11 of
+16. **Standardising made the dense boards markedly more orderable**: 22 more
+pairs separate. **The corrected
 boards are more orderable and none reverses** — the double crop was adding
-noise between columns as well as moving them. **About a quarter of all adjacent
-pairs still cannot be ordered**, and the fraction is a property of the board
+noise between columns as well as moving them. **About a sixth of all adjacent
+pairs still cannot be ordered** (a quarter before 25b-2), and the fraction is a
+property of the board
 rather than of the corpus: `occlusion_edge` and `keypoints2d` order only **5**
 and **6** of their thirteen pairs, against **13 of 13** for `scene_parsing` and
 `semantic_segmentation`.

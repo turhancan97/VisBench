@@ -32,24 +32,24 @@ What `visbench show generic_segmentation` draws. {doc}`How to read it </guides/v
 
 | backbone | `iou` | `f1` | `pixel_acc` |
 | --- | --- | --- | --- |
-| `dino_vitb8` | **0.7623** | 0.8396 | 0.9237 |
-| `dinov2_vitb14` | 0.7556 | **0.8408** | **0.9360** |
-| `dinov2_vits14` | 0.7494 | 0.8338 | 0.9324 |
-| `dino_vitb16` | 0.7081 | 0.8020 | 0.9082 |
-| `sam_vitb16` | 0.6959 | 0.7907 | 0.9004 |
-| `clip_vitb16` | 0.6787 | 0.7818 | 0.9027 |
-| `mae_vitb16` | 0.6773 | 0.7717 | 0.9001 |
-| `supervised_vitb16` | 0.6542 | 0.7534 | 0.8971 |
-| `siglip_vitb16` | 0.6345 | 0.7530 | 0.8854 |
-| `clip_vitb32` | 0.6019 | 0.7178 | 0.8793 |
-| `convnext_base` | 0.5575 | 0.6811 | 0.8572 |
-| `resnet50` | 0.5422 | 0.6630 | 0.8628 |
-| `resnet18` | 0.5335 | 0.6581 | 0.8510 |
-| `clip_convnext_base` | 0.4840 | 0.6168 | 0.8312 |
+| `dino_vitb8` | **0.7790** | 0.8522 | 0.9310 |
+| `dinov2_vitb14` | 0.7735 | **0.8537** | **0.9412** |
+| `dinov2_vits14` | 0.7679 | 0.8463 | 0.9396 |
+| `mae_vitb16` | 0.7302 | 0.8136 | 0.9238 |
+| `dino_vitb16` | 0.7242 | 0.8138 | 0.9151 |
+| `sam_vitb16` | 0.7167 | 0.8051 | 0.9152 |
+| `clip_vitb16` | 0.7007 | 0.7987 | 0.9148 |
+| `supervised_vitb16` | 0.6725 | 0.7686 | 0.9021 |
+| `siglip_vitb16` | 0.6478 | 0.7633 | 0.8901 |
+| `clip_vitb32` | 0.6154 | 0.7274 | 0.8887 |
+| `clip_convnext_base` | 0.5871 | 0.7071 | 0.8748 |
+| `convnext_base` | 0.5816 | 0.7005 | 0.8671 |
+| `resnet50` | 0.5403 | 0.6659 | 0.8550 |
+| `resnet18` | 0.5366 | 0.6624 | 0.8498 |
 
 Ordered by `iou`, which **disagrees with `f1`, `pixel_acc`** — this task does not rank its backbones the same way twice, so the row order is one of several defensible ones.
 
-<sub>generic_segmentation on voc_binary/val, protocol=visbench_binary_seg, frozen [5c4cf9a6]</sub>
+<sub>generic_segmentation on voc_binary/val, protocol=visbench_binary_seg+std, frozen [b0bb7af7]</sub>
 <!-- /visbench:board -->
 
 **`clip_convnext_base`'s last place is a fact about the fit, not about its
