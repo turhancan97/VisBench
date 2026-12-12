@@ -114,24 +114,30 @@ Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_a
 <sub>scene_parsing on test/test, protocol=visbench_scene_parsing+std, frozen [1b96f40d]</sub>
 <!-- /visbench:board -->
 
-**It ranks with the semantic boards, not with the ones it shares images with.**
-Mean Spearman over the same fourteen backbones is **+0.513** against the other
-eight high-level boards, +0.422 against mid-level and **+0.203** against the four
-low-level ones. Its strongest partners are `semantic_segmentation`
-(**+0.855**), `detection` (+0.811) and `fine_grained_classification`
-(**+0.714**); its weakest are `orientation` (+0.099), `classification` (+0.055)
-and `retrieval` (−0.007).
+**It ranks with the semantic boards and with the ones it shares images with,
+about equally.** Mean Spearman over the same fourteen backbones is **+0.473**
+against the other eight high-level boards, +0.575 against mid-level and +0.313
+against the four low-level ones. Its strongest partners are `depth` (+0.793),
+`detection` (+0.780) and `semantic_segmentation` (**+0.771**), with
+`fine_grained_classification` at **+0.723**; its weakest are `orientation`
+(+0.213), `classification` (−0.145) and `retrieval` (−0.213).
 
-That is worth sitting with, because this probe reads the **identical frames**
-`depth` and `surface_normal` read — and correlates with those two at +0.591 and
-+0.437, against +0.855 with a VOC board that shares no image with it. On this
-pair of boards the *question* dominates the *data*. It is the complement of
-{doc}`the split control </guides/reading-a-board>` rather than a contradiction:
-that control showed a board's cluster can move when its split moves; this shows
-the split alone does not decide it.
+This probe reads the **identical frames** `depth` and `surface_normal` read, and
+until 25b-2 it agreed far more with a VOC board that shares no image with it
+(+0.855) than with those two (+0.591 and +0.437) — which read as the *question*
+dominating the *data*. **That reading did not survive 25b-2**: with targets
+aligned and features standardised before the head, `depth` (**+0.793**) now
+edges `semantic_segmentation` (+0.771), and the re-fit audit finds the margin
+indistinguishable from zero on every seed draw. Part of the old gap was each
+backbone's feature scale, which these two boards were reading differently. The
+split control still stands — a board's cluster *can* move with its split — but
+this pair no longer shows the split alone failing to decide it.
 
-**`mae_vitb16` is thirteenth of fourteen here** and first on three other boards —
-and its `train_loss` is 1.5951 against `dinov2_vitb14`'s 0.7238, so that is the
-representation rather than an unconverged fit. Checking the fit before reading a
-low score is the rule the `training` field exists for.
+**`mae_vitb16` is eighth of fourteen here, and was thirteenth before 25b-2.**
+Its `train_loss` (0.9364 against `dinov2_vitb14`'s 0.6523) was the evidence the
+low place was the representation rather than the fit; standardising its features
+moved it five places, so a good part of it was feature scale — the artefact the
+24b scale control found, reaching a backbone that control never moved. **A fit
+diagnostic rules out underfitting at the schedule used, not an optimiser that
+suits one column's scale and not another's.**
 

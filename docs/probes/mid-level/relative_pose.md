@@ -155,11 +155,11 @@ no-feature floor by between 23.3 and 46.6 degrees, so the 23-degree spread is
 signal rather than thirteen different ways of failing.
 
 **It is close to orthogonal to the semantic boards.** Mean Spearman over the
-same fourteen backbones is **+0.651** against its own mid-level tier,
-**+0.602** against the four low-level boards and **+0.152** against the nine
+same fourteen backbones is **+0.672** against its own mid-level tier,
+**+0.625** against the four low-level boards and **+0.211** against the nine
 high-level ones — with `classification` at **−0.143**, `retrieval` at −0.046
-and `semantic_segmentation` at −0.042. Its strongest partners are
-`occlusion_edge` (+0.855), `surface_normal` (+0.771) and
+and `scene_classification` at +0.055. Its strongest partners are
+`occlusion_edge` (+0.785), `depth` (+0.780), `surface_normal` (+0.771) and
 `instance_segmentation` (+0.745), the one high-level board that ranks with
 geometry. A pose number is therefore close to independent evidence about a
 backbone rather than another way of asking what the object boards already

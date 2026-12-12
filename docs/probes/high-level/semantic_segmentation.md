@@ -38,34 +38,30 @@ Ordered by `miou`, which **disagrees with `mean_acc`, `miou_per_image`, `pixel_a
 <sub>semantic_segmentation on VOC2012/val, protocol=visbench_semantic_seg+std, frozen [4a32e6a6]</sub>
 <!-- /visbench:board -->
 
-**What this board ranks by is less settled than on any other dense board, and
-that is worth knowing before quoting it.** Correlate each board's ordering
-against the backbones' feature-grid area, over the fourteen backbones in the
-corpus: across the twelve whose head reads one vector per patch, **eleven have
-the grid as their strongest correlate**, and on this one it only just wins —
-grid **+0.509**, against pretraining scale **+0.427**. At thirteen backbones it
-was the other way round (+0.494 against +0.673), and the column that turned it
-is `clip_convnext_base`: the largest pretraining corpus of any CNN, a coarse
-7x7 grid, and a low score here. That low score is partly not the
-representation's — see below — so read this board as tied between the two
-properties, not as grid-ranked. Much of the grid coefficient is carried by
-DINOv2, which has both the finest grid and a large curated corpus — drop those
-two rows and it falls to **+0.276** — and with the pretraining data held fixed
-(the eight IN1k backbones) it is **+0.300**: within one pretraining set the
-finer grids do score a little higher, just far less than the rest of the
-board's spread.
+**What this board ranks by was less settled than on any other dense board
+until 25b-2 standardised its features.** Correlate each board's ordering against
+the backbones' feature-grid area, over the fourteen backbones in the corpus:
+across the twelve whose head reads one vector per patch, **eleven have the grid
+as their strongest correlate**, and this one now does by a clear margin — grid
+**+0.664**, against pretraining scale **+0.456**. Before 25b-2 it only just won
+(+0.509 against +0.427), and at thirteen backbones it was the other way round
+(+0.494 against +0.673) — the column that turned it was `clip_convnext_base`,
+whose low score there was partly its feature scale. With that scale taken out of
+the fit, the grid coefficient survives without DINOv2 (**+0.549** with those two
+rows dropped, +0.276 before) and grows with the pretraining data held fixed
+(**+0.782** over the eight IN1k backbones, +0.300 before): within one
+pretraining set the finer grids now score clearly higher.
 
-**Its fourteenth column is placed by its feature scale.** The linear heads fit
-raw features at a fixed learning rate, and `clip_convnext_base`'s features are
-~9x smaller than `convnext_base`'s. Re-fitted with the two moved onto each
-other's scale — a constant, which removes nothing a linear head could use — the
-pair **reverses**: `clip_convnext_base` goes from 12th to 9th (+126 seed
-deviations) and `convnext_base` from 9th to 11th. So this board's placement of
-that pair says how the fit met each feature scale, not which representation
-carries more; the control is in
+**Feature scale no longer places a column here** (25b-2). The linear head now
+fits features standardised per channel on the training split, at a learning
+rate chosen for standardised features. Before that it fit raw features at a
+fixed rate, and the 24b scale control showed this board's placement of the two
+ConvNeXts was the fit's, not the representations': moved onto each other's
+scale, the pair **reversed** by tens of seed deviations. A constant rescaling
+now cannot move a score here at all. The control and its standardised re-run are
+in
 [`CORPUS_FINDINGS.md`](https://github.com/turhancan97/VisBench/blob/main/CORPUS_FINDINGS.md)
-under 24b. Across all fourteen columns, scale still tracks this board with the
-grid held fixed (partial rho +0.446), which no geometry board does.
+under 24b and 25b-2.
 
 The control is already on this page. `generic_segmentation` runs on the *same
 1449 VOC images* at the same resolution with the same linear head and the same
@@ -75,13 +71,15 @@ board does not share. Same pixels, same probe, different behaviour, so this is
 a property of the target rather than the data, the head or the protocol.
 
 Pretraining breadth is still a real correlate here: corpus size reads
-**+0.427**, sixth of the twenty boards, behind `scene_classification`
+**+0.456**, sixth of the twenty boards, behind `scene_classification`
 (+0.896), `vehicle_classification` (+0.876), `detection` (+0.661),
-`fine_grained_classification` (+0.571) and `scene_parsing` (+0.534). But
+`scene_parsing` (+0.574) and `fine_grained_classification` (+0.571). And
 within the six *identical* ViT-B/16 backbones — same shape, same width, same
-196 tokens — the spread is **0.3153 mIoU** (`clip_vitb16` 0.6546 down to
-`sam_vitb16` 0.3393) at a +0.541 correlation, so a large part of this board's
-variance is not structural at all. **Treat this board as evidence about
+196 tokens — the spread is **0.1391 mIoU** (`clip_vitb16` 0.7078 down to
+`sam_vitb16` 0.5687) at a +0.541 correlation with pretraining, so part of this
+board's variance is not structural. That spread was 0.3153 before 25b-2:
+standardising compressed it by more than half, so much of what read as a gap
+between same-shape representations was their feature scale. **Treat this board as evidence about
 representations, not about training objectives** — step 10e's recipe control
 showed it cannot separate those at all.
 

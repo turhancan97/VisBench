@@ -110,8 +110,8 @@ that margin is one draw: re-fitted over the committed seed sweeps the seed-mean
 reads +0.899 against +0.868, and the place board comes out ahead in 93% of
 re-fits — not all of them. So neither is reliably *the* closest partner — what
 the two share with this board is not granularity, which is the property this
-probe was built to isolate. Mean rho is +0.419 against the high-level tier,
-+0.087 against mid-level and **−0.240** against low-level, an ordering that
+probe was built to isolate. Mean rho is +0.420 against the high-level tier,
++0.113 against mid-level and **−0.252** against low-level, an ordering that
 holds on every re-fit
 (`scripts/analyse_correlation_seeds.py`). See
 {doc}`reading a board </guides/reading-a-board>` before quoting any of it.

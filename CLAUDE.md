@@ -90,8 +90,8 @@ step is next rather than attempting the whole roadmap in one session.
 | 24b | Its board, its sweeps, and the scale control: three linear dense boards read feature *scale* | done |
 | 25a | `--standardize` for the ten dense probes (#172): opt-in, and a control proving scale no longer moves a score | done |
 | 25b-1 | One learning rate per dense board for standardised features, on a held-out train slice: nine pass, `surface_normal` stops (#201) | done |
-| 25b-2 | The nine boards re-run standardised at `CHOSEN_RATES`, their sweeps, and `SUPERSEDED_PROTOCOLS` | next |
-| 25c | v0.29.0, and the twenty dense Hub heads republished | |
+| 25b-2 | Eleven boards re-run (nine standardised, all aligned), re-swept and re-read; `SUPERSEDED_PROTOCOLS` | done |
+| 25c | v0.29.0, and the twenty dense Hub heads republished | next |
 
 **A closed step's full write-up lives in
 [`ENGINEERING_LOG.md`](ENGINEERING_LOG.md), not here.** That file is the archive
@@ -133,7 +133,7 @@ precedent for shipping one: **v0.7.0** (contributor-facing) and **v0.16.0**
 (documentation). **v0.6.1** is the other one to know — it corrects a
 correspondence board that shipped ranked upside down; see step 6f.
 
-**The corpus file is 619 records resolving to 280 board cells** — twenty
+**The corpus file is 773 records resolving to 280 board cells** — twenty
 boards, fourteen backbones a board. The two numbers differ because the corpus
 is **append-only** and re-runs have appended beside records they supersede:
 0.15.0 re-ran the five low-level boards for their `ceiling_*`, the
@@ -143,8 +143,11 @@ predated that field, with three cells of it landing on 2026-09-11, and
 **23a appended 180** — the nine timm columns re-run full-frame under
 `.../crop1` keys, which `SUPERSEDED_KEYS` lets replace the old ones; and
 24b's `orientation` cell was re-made once (its first run missed its own
-sweep's seed 0). `latest_per_backbone` picks the newest. Quote 280 for
-coverage and 619 only for the file, and re-read both off `LEADERBOARD.md` and
+sweep's seed 0); **25b-2 appended 154** — eleven boards re-run under #173's
+aligned targets and, on nine, #172's standardiser, which
+`SUPERSEDED_PROTOCOLS` lets replace the old cells per backbone.
+`latest_per_backbone` picks the newest. Quote 280 for
+coverage and 773 only for the file, and re-read both off `LEADERBOARD.md` and
 `wc -l` rather than from here.
 
 Standing consequences of that history, each of which has already cost a
@@ -757,16 +760,18 @@ designed up front; extend it the same way, from a case that already runs.
   `scripts/merge_corpus.sh`.
 
   - **"Which backbone is best" is not well-formed against this corpus.**
-    `mae_vitb16` is first on **three** of the twenty boards and last on five —
+    `mae_vitb16` is first on **two** of the twenty boards and last on five —
     a count that was six at twelve backbones, four at thirteen, five before
-    23a's crop fix, which is the next rule rather than an aside.
+    23a's crop fix and three before 25b-2's standardisation, which is the next
+    rule rather than an aside.
   - **A count over a corpus is a fact about that corpus, not a backbone.**
     Re-read counts off `LEADERBOARD.md`.
   - **A placement is not automatically a result** (22a, re-fitted on the
-    corrected boards by 23b; `scripts/analyse_placements.py`). **18 of 20 first
-    places and 15 of 20 last places survive a paired re-fit.** Two leads do
-    not — `generic_segmentation`'s 23a leader change is a tie (**t = +0.66**)
-    — and none is reversed. So a count of placements weighs a coin flip the
+    corrected boards by 23b and 25b-2; `scripts/analyse_placements.py`). **19 of
+    20 first places and 15 of 20 last places survive a paired re-fit.** One
+    lead does not (`fine_grained_classification`, t = +1.64), and none is
+    reversed; `generic_segmentation`'s was a tie (t = +0.66) until 25b-2
+    ordered it. So a count of placements weighs a coin flip the
     same as a twenty-sigma lead, and **last place is the weaker half**, because
     scores compress at the bottom of most boards. Quote a lead with its
     verdict.
@@ -882,7 +887,13 @@ designed up front; extend it the same way, from a case that already runs.
     `results/controls/lr_sweep.jsonl` by a test): one per board, shared by
     every backbone, picked on a fixed held-out train slice. Nine boards beat
     raw at 2e-3 to 2e-2; `surface_normal` does not at any rate and **stays
-    raw** (#201).
+    raw** (#201). **25b-2 re-ran the boards**: `SUPERSEDED_PROTOCOLS` (in
+    `group_comparable`) lets a corrected cell replace its old one per backbone,
+    and a control fitted on an old board reads it through
+    `before_protocol_corrections()`. **Six standardised boards reproduce only to
+    a measured floor** (identical runs differ by up to 4.5e-4 on `depth`,
+    1.2e-2 deg on `orientation`; `results/controls/repro_25b2.jsonl`), so quote
+    them to three decimals and `orientation` to 0.1 deg.
   - **n=14.** Every correlation above has wide error bars.
 
 - **A trained probe records how its fit went** (schema v8, 2026-08-28; the
@@ -1312,12 +1323,13 @@ designed up front; extend it the same way, from a case that already runs.
   must reproduce them, or the sweep describes some adjacent configuration.
 
   **Every trained board is swept** (`results/controls/seeds/`, read with
-  `scripts/analyse_seeds.py <probe>`): **152 of 208 pairs ordered, 56 tied, 0
-  reversed** on the corrected boards at fourteen columns (24b). The cropped boards had three
+  `scripts/analyse_seeds.py <probe>`): **174 of 208 pairs ordered, 34 tied, 0
+  reversed** after 25b-2 re-swept eleven boards (152/56/0 at 24b — standardising
+  made the dense boards more orderable). The cropped boards had three
   reversals, all marginal, and the crop fix ordered or tied every one — so
   "no reversal" is a fact about these boards, not a law (20b claimed it, 20c
   refuted it, 23b restored it for a different reason). The unorderable
-  fraction is a property of the *board*, and on **12 of 16** boards the largest
+  fraction is a property of the *board*, and on **8 of 16** boards the largest
   unordered gap exceeds the smallest ordered one, so a threshold cannot exist
   there; a board's spread does not predict the count. **Totals here are
   recomputed from the committed sweeps** by `tests/results/test_sweep_totals.py`.
@@ -1792,10 +1804,10 @@ designed up front; extend it the same way, from a case that already runs.
 ### Open issues — read before assuming a red suite is your fault
 
 **Every issue below is closed; the tracker was empty as of 2026-08-06.** The
-fast suite **collects 2637 tests**, green on 2026-11-27 along with all three
+fast suite **collects 2647 tests**, green on 2026-11-27 along with all three
 lint steps, mypy and the `-W` docs build; the slow suite **collects 118**, green
 on `main` on 2026-11-27 (116 passed, and the two BSDS500 agreement tests skip
-because that dataset is not at their path on the dgx nodes; #176). Earlier fast counts, for dating a claim: 2621 at 25b-1, 2605 at 25a, 2560 at v0.28.1, 2536 at 24b, 2512 at 24a, 2508 at 23c, 2486 at 23b, 2445 at 23a, 2433 at
+because that dataset is not at their path on the dgx nodes; #176). Earlier fast counts, for dating a claim: 2637 at #173, 2621 at 25b-1, 2605 at 25a, 2560 at v0.28.1, 2536 at 24b, 2512 at 24a, 2508 at 23c, 2486 at 23b, 2445 at 23a, 2433 at
 22c, 2414 at 22b, 2397 at 21b, 2304 at v0.23.0, 1824 at the oracle gate — keep
 that list to a handful. **Quote the collected count, not "N passed"**: the skip
 count depends on which extras are installed (3 on CI, 8 on `.venv`, 0 with
@@ -2114,7 +2126,7 @@ with `ModuleNotFoundError`) and may have different dependency versions.
 ```bash
 source .venv/bin/activate       # or call .venv/bin/<tool> directly
 
-pytest                                              # 2637 fast tests
+pytest                                              # 2647 fast tests
 pytest -m slow                                      # 118, real DINOv2/CLIP weights
 ruff check visbench/ tests/ conftest.py examples/ scripts/
 ruff format --check visbench/ tests/ conftest.py examples/ scripts/
