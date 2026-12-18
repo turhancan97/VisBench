@@ -290,6 +290,29 @@ def test_a_dense_probe_round_trips(fake_vit, tmp_path):
     assert torch.allclose(before, loaded.predict(features))
 
 
+def test_a_loaded_dense_probe_can_be_saved_again(fake_vit, tmp_path):
+    """Save, load, save: the 25c republish path.
+
+    The dense, detection and instance probes record their head recipe in
+    `fit()`, which a loaded probe never runs, so the second save used to refuse
+    it as unfitted.
+    """
+    from visbench.tasks.mid_level.generic_segmentation import GenericSegmentationTask
+
+    torch.manual_seed(0)
+    features = {"dense": torch.randn(6, fake_vit.embed_dim, 8, 8)}
+    targets = (torch.rand(6, 1, 16, 16) > 0.5).float()
+    task = GenericSegmentationTask(epochs=1, warmup_epochs=0, batch_size=2).fit(features, targets)
+    save_probe(task, tmp_path / "first.pt", backbone=fake_vit)
+
+    loaded = load_probe(tmp_path / "first.pt", backbone=fake_vit)
+    assert loaded.head_spec() == task.head_spec()
+    save_probe(loaded, tmp_path / "second.pt", backbone=fake_vit)
+
+    again = load_probe(tmp_path / "second.pt", backbone=fake_vit)
+    assert torch.allclose(task.predict(features), again.predict(features))
+
+
 def test_the_rebuilt_head_is_the_registered_class(fitted, fake_vit, tmp_path):
     save_probe(fitted, tmp_path / "probe.pt", backbone=fake_vit)
     loaded = load_probe(tmp_path / "probe.pt", backbone=fake_vit)

@@ -9,6 +9,15 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A probe loaded from an artifact could not be saved again.** The dense,
+  detection and instance-segmentation probes record their head recipe in
+  `fit()`, which a loaded probe never runs, so `save_probe` (and therefore
+  `push_probe`) refused it as unfitted. `load_probe` now restores the recipe
+  from the artifact. Found while republishing the Hub heads in 25c; no number
+  changes. A save → load → save test pins it.
+
 ## [0.29.0] — 2026-12-18
 
 **A measurement release: eleven boards re-measured, and the dense boards no

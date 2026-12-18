@@ -1308,6 +1308,26 @@ The four most recent entries were lifted out of `CLAUDE.md` on 2026-09-03,
 when that file passed the 150k-character limit it is loaded under for the second
 time. Nothing was rewritten; each paragraph is as its release recorded it.
 
+**`0.29.0` is fully released** (2026-12-18), a measurement release: eleven
+boards re-measured under 25b-2 (standardised dense features at per-board
+learning rates on nine; dense targets resampled onto their images on all
+eleven). On PyPI — wheel and sdist both (457,142 and 2,074,092 bytes, wheel
+sha256 `09d70444…`, sdist `18638d64…`, uploaded 15:51:39Z and 15:51:40Z),
+**byte-identical to the artifacts built from merged `main` before the tag** —
+tagged `v0.29.0`, **annotated** (tag object `4d7bd16`), on merge commit
+`2934b54`, which is `main`, with a GitHub release published
+2026-12-18T15:51:43Z and archived by Zenodo as version DOI
+**`10.5281/zenodo.25390279`**, the **twenty-fifth**; the concept DOI resolves
+to it with `metadata.version` `v0.29.0` and publication date 2026-12-18.
+**Verified out of the published wheel by import** (`__file__` asserted inside
+it): 0.29.0, and the release's content read back through it —
+`DEFAULT_TARGET_RESAMPLE` is `pil_nearest`, `standardize` defaults off on the
+base class, and `SUPERSEDED_PROTOCOLS` lists eleven boards. CI on the release
+PR caught one pre-existing flaky test (`test_orientation.py`'s unseeded
+zero-error draw, 1.5e-4 deg on Python 3.12 against a 1e-4 tolerance), seeded
+and set to the float32 `acos` floor before merge. `date-released` was the same
+day, and no abstract moved (no probe shipped).
+
 **`0.28.1` is fully released** (2026-11-25), a patch release that moved no
 number. On PyPI — wheel and sdist both (451,969 and 1,871,821 bytes, wheel
 sha256 `edf39744…`, sdist `61f8808c…`, uploaded 17:00:24Z and 17:00:27Z),
