@@ -27,10 +27,15 @@ def _field(two_theta: torch.Tensor, coherence: torch.Tensor) -> torch.Tensor:
 
 
 def test_a_perfect_prediction_scores_zero_error():
-    two_theta = torch.rand(8, 8) * 2 * math.pi
+    # Seeded, and to the float32 acos floor rather than a round number: acos is
+    # ill-conditioned at zero error, so a perfect prediction reads up to ~0.03
+    # deg per pixel in float32 (the floor CLAUDE.md records for the pose
+    # metric). An unseeded draw with abs=1e-4 failed on CI at 1.5e-4 deg.
+    generator = torch.Generator().manual_seed(0)
+    two_theta = torch.rand(8, 8, generator=generator) * 2 * math.pi
     target = _field(two_theta, torch.ones(8, 8))
     scores = orientation_metrics(target.clone(), target)
-    assert scores["orientation_error"] == pytest.approx(0.0, abs=1e-4)
+    assert scores["orientation_error"] == pytest.approx(0.0, abs=0.03)
     assert scores["d1"] == pytest.approx(1.0)
     assert scores["d2"] == pytest.approx(1.0)
 

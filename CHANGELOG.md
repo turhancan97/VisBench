@@ -9,6 +9,27 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ## [Unreleased]
 
+## [0.29.0] — 2026-12-18
+
+**A measurement release: eleven boards re-measured, and the dense boards no
+longer rank a backbone's feature scale.**
+
+The linear dense heads were fitted on raw features at one fixed learning rate,
+so a backbone's feature *scale* could move its rank (24b showed two columns
+swap places when moved onto each other's scale). This release standardises
+features per channel before the head on nine dense boards, at a learning rate
+chosen per board on a held-out slice of the training split, and resamples every
+dense target onto its image (they sat a sub-pixel off). All eleven affected
+boards were re-run and re-swept at five seeds.
+
+- **Upgrading**: **these eleven boards' numbers change**, and their records
+  carry a `+std` protocol (nine boards) and `target_resample: pil_nearest`, so
+  they never share a ranking with 0.28.1's. `--target-resample torch_nearest`
+  reproduces any earlier cell exactly. The schema is unchanged at v9. Two
+  published readings are withdrawn; see `CORPUS_FINDINGS.md`. Six standardised
+  boards reproduce to about three decimals rather than ~1e-7, so quote them to
+  three (`orientation` to 0.1 deg).
+
 ### Changed
 
 - **Eleven boards re-measured: the dense boards are standardised, and every
@@ -28,6 +49,30 @@ so it stands on its own rather than assuming you have read the ones above it.
   quote them to three decimals, `orientation` to 0.1 deg. The old cells stay in
   the append-only corpus; `SUPERSEDED_PROTOCOLS` decides which one a board
   shows. Details in `CORPUS_FINDINGS.md`.
+
+- **Dense targets now land exactly on their images** (#173). Before, every
+  dense target was resized with torch's left-aligned nearest-neighbour while
+  its image went through PIL's centre-aligned resize, so targets sat a
+  sub-pixel off (1.6% of a VOC label map moved). Targets are now resampled
+  with PIL's nearest-neighbour by default (`target_resample="pil_nearest"`,
+  `--target-resample`). **`torch_nearest` reproduces every published cell**:
+  its fingerprint equals the published one on all nine affected boards, while
+  the aligned default gets a new one, so the two never share a board. No
+  published number moves until the boards are re-run (25b-2). Oracle ceilings
+  change by at most 0.01 (`results/controls/target_alignment.json`).
+- **No Slurm file hard-codes a node to avoid any more** (#194). Four excluded
+  `dgx1` from when it was degraded (2026-09); two excluded `dgx2` from when its
+  NFS stalled (2026-11-25), and the healthy node has swapped since. The new
+  `slurm/node_check.sbatch` times `import torch` on a node: on 2026-11-27, 2 s
+  on `dgx1` against 70 s on `dgx2`. Pass the slow one as `--exclude` on the
+  command line. A test keeps excludes out of the files.
+- **`SAVE_DIR=` on `scripts/build_corpus.sh`, and
+  `scripts/publish_saved_probes.py`** (25c). Republishing into Hub repositories
+  that are already public cannot be done "private first" in place, because
+  `--push-to` uploads straight into an existing repository. Heads are now saved
+  locally, checked (each run reproduces its corpus cell within the board's
+  measured floor, and loads back with no `task=`), and uploaded only with
+  `--publish`.
 
 ### Added
 
@@ -64,25 +109,6 @@ so it stands on its own rather than assuming you have read the ones above it.
   are gitignored, and the folder is excluded from the sdist. Not part of the
   package. **Published on YouTube** (https://www.youtube.com/watch?v=giKxewO0-lo), linked from the README
   and embedded on the docs landing page.
-
-### Changed
-
-- **Dense targets now land exactly on their images** (#173). Before, every
-  dense target was resized with torch's left-aligned nearest-neighbour while
-  its image went through PIL's centre-aligned resize, so targets sat a
-  sub-pixel off (1.6% of a VOC label map moved). Targets are now resampled
-  with PIL's nearest-neighbour by default (`target_resample="pil_nearest"`,
-  `--target-resample`). **`torch_nearest` reproduces every published cell**:
-  its fingerprint equals the published one on all nine affected boards, while
-  the aligned default gets a new one, so the two never share a board. No
-  published number moves until the boards are re-run (25b-2). Oracle ceilings
-  change by at most 0.01 (`results/controls/target_alignment.json`).
-- **No Slurm file hard-codes a node to avoid any more** (#194). Four excluded
-  `dgx1` from when it was degraded (2026-09); two excluded `dgx2` from when its
-  NFS stalled (2026-11-25), and the healthy node has swapped since. The new
-  `slurm/node_check.sbatch` times `import torch` on a node: on 2026-11-27, 2 s
-  on `dgx1` against 70 s on `dgx2`. Pass the slow one as `--exclude` on the
-  command line. A test keeps excludes out of the files.
 
 ### Fixed
 
