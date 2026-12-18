@@ -268,5 +268,10 @@ def load_probe(
     head.load_state_dict(payload["head_state"])
     head.eval()
     task.head = head.to(getattr(task, "device", "cpu"))
+    if task.head_spec() is None:
+        # Dense, detection and instance probes record their head recipe in
+        # `fit()`, where the shapes are measured; a loaded probe never ran
+        # `fit()`, so without this it could predict but not be saved again.
+        task._head_spec = dict(payload["head_spec"])
     task.load_probe_state({k: v for k, v in payload["probe_state"].items()})
     return task

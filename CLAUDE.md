@@ -91,7 +91,7 @@ step is next rather than attempting the whole roadmap in one session.
 | 25a | `--standardize` for the ten dense probes (#172): opt-in, and a control proving scale no longer moves a score | done |
 | 25b-1 | One learning rate per dense board for standardised features, on a held-out train slice: nine pass, `surface_normal` stops (#201) | done |
 | 25b-2 | Eleven boards re-run (nine standardised, all aligned), re-swept and re-read; `SUPERSEDED_PROTOCOLS` | done |
-| 25c | v0.29.0, and the twenty dense Hub heads republished | next |
+| 25c | v0.29.0, and twenty-two dense Hub heads republished (eleven probes x DINOv2-S/B) | done |
 
 **A closed step's full write-up lives in
 [`ENGINEERING_LOG.md`](ENGINEERING_LOG.md), not here.** That file is the archive
@@ -122,7 +122,7 @@ published reading.
 
 ## Current state
 
-**Everything through v0.28.1 is shipped**, and every numbered step in the build
+**Everything through v0.29.0 is shipped**, and every numbered step in the build
 table before 14a is done — every task, all three backbone families, the CLI,
 fine-tuning, detection, the low-level probes, the leaderboard and probe
 sharing. Each release's narrative is in `CHANGELOG.md`, its derivation in
@@ -334,7 +334,8 @@ probe *before* the run rather than after spending it, and
 collection, dry-run unless `--create`.
 
 **Thirty-two trained heads are published and public**: sixteen probes against
-DINOv2-S/14 and DINOv2-B/14 (ten on 2026-08-07, six more on 2026-11-25), one
+DINOv2-S/14 and DINOv2-B/14 (ten on 2026-08-07, six more on 2026-11-25; **the eleven 25b-2 boards' twenty-two
+heads republished on 2026-12-18** under v0.29.0's protocol), one
 repository per pair at `turhancan97/visbench-<probe>-<backbone>`, in a
 collection whose URL is quoted in `README.md` and `docs/guides/sharing.md` —
 **read it from one of those two files rather than reconstructing it**, since
@@ -349,6 +350,13 @@ loaded the way their own model cards said (their `num_classes` was in the
 artifact and never read; fixed in `load_probe`, pinned for every probe by
 `tests/hub/test_artifact.py`).
 
+**Republishing into repositories that are already public goes through
+`SAVE_DIR=` instead** (25c): `--push-to` uploads straight into an existing
+repository, so "private first" is impossible there. Save the heads, run
+`scripts/publish_saved_probes.py` (reproduce + bare load), then `--publish`.
+That path found that a loaded probe could not be re-saved (`_head_spec` is set
+only by `fit()`; fixed in `load_probe`).
+
 Republishing the board is `PUSH_TO=... PUSH_PUBLIC=1 scripts/build_corpus.sh`.
 **Point `RESULTS=` at a scratch file, never `results/corpus/visbench.jsonl`**,
 so the run can be diffed against the corpus rather than replacing the reference
@@ -356,7 +364,7 @@ it would be checked against — that diff is the only reason the seeding bug bel
 was ever found. And **do not pipe a long publishing run through `tail`**: it
 buffers, so a run killed part-way leaves no log.
 
-**Twenty-four releases are archived, `0.28.1` the newest** (2026-11-25); every
+**Twenty-five releases are archived, `0.29.0` the newest** (2026-12-18); every
 byte count, digest, tag commit and import read-back is in `ENGINEERING_LOG.md`
 under "Release history", and the narrative this paragraph used to carry is under
 "Lifted from CLAUDE.md, 2026-10-14". The rules it left:
@@ -1804,10 +1812,10 @@ designed up front; extend it the same way, from a case that already runs.
 ### Open issues — read before assuming a red suite is your fault
 
 **Every issue below is closed; the tracker was empty as of 2026-08-06.** The
-fast suite **collects 2649 tests**, green on 2026-11-27 along with all three
+fast suite **collects 2650 tests**, green on 2026-11-27 along with all three
 lint steps, mypy and the `-W` docs build; the slow suite **collects 118**, green
 on `main` on 2026-11-27 (116 passed, and the two BSDS500 agreement tests skip
-because that dataset is not at their path on the dgx nodes; #176). Earlier fast counts, for dating a claim: 2647 at 25b-2, 2637 at #173, 2621 at 25b-1, 2605 at 25a, 2560 at v0.28.1, 2536 at 24b, 2512 at 24a, 2508 at 23c, 2486 at 23b, 2445 at 23a, 2433 at
+because that dataset is not at their path on the dgx nodes; #176). Earlier fast counts, for dating a claim: 2649 at v0.29.0, 2647 at 25b-2, 2637 at #173, 2621 at 25b-1, 2605 at 25a, 2560 at v0.28.1, 2536 at 24b, 2512 at 24a, 2508 at 23c, 2486 at 23b, 2445 at 23a, 2433 at
 22c, 2414 at 22b, 2397 at 21b, 2304 at v0.23.0, 1824 at the oracle gate — keep
 that list to a handful. **Quote the collected count, not "N passed"**: the skip
 count depends on which extras are installed (3 on CI, 8 on `.venv`, 0 with
@@ -2126,7 +2134,7 @@ with `ModuleNotFoundError`) and may have different dependency versions.
 ```bash
 source .venv/bin/activate       # or call .venv/bin/<tool> directly
 
-pytest                                              # 2649 fast tests
+pytest                                              # 2650 fast tests
 pytest -m slow                                      # 118, real DINOv2/CLIP weights
 ruff check visbench/ tests/ conftest.py examples/ scripts/
 ruff format --check visbench/ tests/ conftest.py examples/ scripts/
