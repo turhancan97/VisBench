@@ -95,6 +95,14 @@ SEEDS=${SEEDS:-1}
 PUSH_TO=${PUSH_TO:-}
 PUSH_PUBLIC=${PUSH_PUBLIC:-}
 
+# SAVE_DIR writes each trained head to $SAVE_DIR/visbench-<probe>-<backbone>.pt
+# (`--save-probe`) instead of, or as well as, pushing it. It exists for
+# republishing into repositories that are already public (25c): --push-to's
+# create_repo(exist_ok=True) uploads straight into an existing public repo, so
+# "push private, check, then flip public" cannot be done in place. Save, check
+# the saved heads, then upload them.
+SAVE_DIR=${SAVE_DIR:-}
+
 # Where the feature cache lives. Left unset, `visbench run` defaults to
 # ./.visbench_cache, which on this machine is under a 60 GB NFS home quota that
 # is already 90% full -- and dense features are ~0.8 MB per image per backbone,
@@ -134,6 +142,11 @@ if (( SEEDS > 1 )); then
       exit 1
       ;;
   esac
+  if [[ -n "$SAVE_DIR" ]]; then
+    echo "!!! SAVE_DIR with SEEDS=$SEEDS: every seed would save to the same file" >&2
+    echo "!!! and the last one would win. Sweep or save, not both." >&2
+    exit 1
+  fi
   if [[ -n "$PUSH_TO" ]]; then
     # One repo id per (probe, backbone), so five seeds would overwrite one
     # another and the surviving head would be whichever seed finished last --
@@ -183,6 +196,12 @@ run() {
     std_args=(--standardize --lr "${STANDARDIZED_LR[$probe]}")
   fi
 
+  local save_args=()
+  if [[ -n "$SAVE_DIR" && " $ZERO_SHOT " != *" $probe "* ]]; then
+    mkdir -p "$SAVE_DIR"
+    save_args=(--save-probe "PLACEHOLDER")
+  fi
+
   local push_args=()
   if [[ -n "$PUSH_TO" ]]; then
     if [[ " $ZERO_SHOT " == *" $probe "* ]]; then
@@ -198,6 +217,7 @@ run() {
     # visitor needs before the weights mean anything -- and one repo per pair,
     # since a head fitted on one backbone is refused against any other.
     [[ ${#push_args[@]} -gt 0 ]] && push_args[1]="$PUSH_TO/visbench-$probe-$backbone"
+    [[ ${#save_args[@]} -gt 0 ]] && save_args[1]="$SAVE_DIR/visbench-$probe-$backbone.pt"
 
     # Backbone outer, seed inner: a sweep killed part-way then leaves whole
     # rows rather than one seed of everything, and a whole row is analysable.
@@ -213,13 +233,14 @@ run() {
       echo "=== $label"
 
       if [[ -n "$DRY_RUN" ]]; then
-        echo "visbench run $probe --backbone $backbone $* ${std_args[*]} ${seed_args[*]} ${cache_args[*]} ${push_args[*]} --results $RESULTS"
+        echo "visbench run $probe --backbone $backbone $* ${std_args[*]} ${seed_args[*]} ${cache_args[*]} ${push_args[*]} ${save_args[*]} --results $RESULTS"
         continue
       fi
       # Deliberately not `set -e`-fatal: one probe failing should not discard the
       # runs already appended. The summary at the end reports what is missing.
       visbench run "$probe" --backbone "$backbone" "$@" "${std_args[@]}" \
-        "${seed_args[@]}" "${cache_args[@]}" "${push_args[@]}" --results "$RESULTS" || \
+        "${seed_args[@]}" "${cache_args[@]}" "${push_args[@]}" "${save_args[@]}" \
+        --results "$RESULTS" || \
         echo "!!! FAILED: $label" >&2
     done
   done

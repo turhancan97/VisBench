@@ -358,3 +358,30 @@ def test_the_standardised_rates_are_the_ones_the_sweep_chose():
     table = {k: float(v) for k, v in re.findall(r"\[(\w+)\]=([0-9.e-]+)", block.group(1))}
     assert table == CHOSEN_RATES
     assert not set(table) & set(STOPPED)
+
+
+def test_save_dir_saves_each_trained_head_to_its_own_file(tmp_path):
+    """25c: heads are saved and checked before an upload into a public repo."""
+    out = _run_build(
+        "depth",
+        "retrieval",
+        SAVE_DIR=str(tmp_path / "heads"),
+        RESULTS=str(tmp_path / "r.jsonl"),
+    )
+    assert out.returncode == 0, out.stderr
+    commands = [line for line in out.stdout.splitlines() if line.startswith("visbench run")]
+    depth = next(c for c in commands if c.startswith("visbench run depth"))
+    assert f"--save-probe {tmp_path / 'heads'}/visbench-depth-dinov2_vits14.pt" in depth
+    retrieval = next(c for c in commands if c.startswith("visbench run retrieval"))
+    assert "--save-probe" not in retrieval, "a zero-shot probe has no head to save"
+
+
+def test_save_dir_is_refused_with_a_seed_sweep(tmp_path):
+    out = _run_build(
+        "depth",
+        SAVE_DIR=str(tmp_path / "heads"),
+        SEEDS="5",
+        RESULTS=str(tmp_path / "seeds" / "depth.jsonl"),
+    )
+    assert out.returncode != 0
+    assert "SAVE_DIR" in out.stderr
