@@ -86,6 +86,37 @@ python examples/custom_backbone.py --finetune --register
 `hash_weights()` keys the cache on the parameters, so a fine-tuned checkpoint
 cannot collide with the model it was fine-tuned from.
 
+### From the command line
+
+`--backbone` also takes `module:attr` or `path/to/file.py:attr`, naming a
+`CustomBackbone` or a factory that returns one (a factory receives `device=` if
+it accepts it):
+
+```python
+# my_models.py
+from torchvision.models import convnext_tiny, ConvNeXt_Tiny_Weights
+import visbench
+
+def convnext(device=None):
+    weights = ConvNeXt_Tiny_Weights.IMAGENET1K_V1
+    return visbench.CustomBackbone(
+        convnext_tiny(weights=weights).features,
+        preprocess=weights.transforms(),
+        name="convnext_tiny",
+        device=device,
+    )
+```
+
+```bash
+visbench run classification --data imagenette2-160 --backbone my_models.py:convnext
+```
+
+The name must be distinct: one that is registered, or `CustomBackbone`'s
+default `"custom"`, is refused, because records are ranked by name and a
+collision would replace another model's column on a leaderboard. The model is
+constructed before `run()` seeds, as in Python, so it scores the same from
+either.
+
 One measured note, because the hazard sounds worse than it is: a wrapped model
 is constructed **before** `run()` seeds rather than after, so nothing the caller
 did with the RNG can reach the head — the wrapped path is *perfectly*
