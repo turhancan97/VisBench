@@ -6,6 +6,8 @@ wrapper over `visbench.run()` — same cache, same result records, same numbers.
 ```bash
 visbench demo                       # a real probe on generated data, no setup
 visbench list                       # backbones, probes and heads that exist
+visbench list --json                # one JSON object for scripts
+visbench list probes --json         # just the probes, with levels and summaries
 visbench run retrieval --data /path/to/imagenette2 --split val
 visbench run classification --dataset torchvision:CIFAR10 --split test
 visbench show depth --data /path/to/nyuv2 --out panels.png

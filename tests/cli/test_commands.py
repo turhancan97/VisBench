@@ -20,6 +20,36 @@ from visbench.utils.seed import set_seed
 
 
 class TestList:
+    def test_json_matches_the_registries(self, run_cli):
+        from visbench import registry
+        from visbench.cli.datasets import supported_probes
+        from visbench.heads import list_heads
+
+        result = run_cli("list", "--json")
+        assert result.code == 0
+        assert json.loads(result.out) == {
+            "backbones": [
+                {"name": name, "missing_extra": registry.missing_extra(name)}
+                for name in visbench.list_backbones()
+            ],
+            "probes": [
+                {
+                    "name": name,
+                    "level": registry.get_task_class(name).level,
+                    "summary": spec_for(name).summary if name in supported_probes() else None,
+                }
+                for name in visbench.list_probes()
+            ],
+            "heads": list_heads(),
+        }
+
+    def test_json_respects_the_requested_section(self, run_cli):
+        from visbench.heads import list_heads
+
+        result = run_cli("list", "heads", "--json")
+        assert result.code == 0
+        assert json.loads(result.out) == {"heads": list_heads()}
+
     def test_it_shows_all_three_registries(self, run_cli):
         result = run_cli("list")
         assert result.code == 0
