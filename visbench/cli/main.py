@@ -208,6 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", metavar="<command>")
 
     listing = commands.add_parser("list", help="show registered backbones, probes and heads")
+    listing.add_argument("--json", action="store_true", help="print the selected sections as JSON")
     listing.add_argument("what", nargs="?", default="all", choices=_LIST_CHOICES)
 
     run = commands.add_parser(
@@ -319,6 +320,30 @@ def _command_list(args: argparse.Namespace, out: Any) -> int:
         "heads": list_heads,
     }
     wanted = list(sections) if args.what == "all" else [args.what]
+    if args.json:
+        catalog: dict[str, object] = {}
+        for name in wanted:
+            entries = sections[name]()
+            if name == "backbones":
+                catalog[name] = [
+                    {"name": entry, "missing_extra": registry.missing_extra(entry)}
+                    for entry in entries
+                ]
+            elif name == "probes":
+                supported = supported_probes()
+                catalog[name] = [
+                    {
+                        "name": entry,
+                        "level": getattr(registry.get_task_class(entry), "level", None),
+                        "summary": spec_for(entry).summary if entry in supported else None,
+                    }
+                    for entry in entries
+                ]
+            else:
+                catalog[name] = entries
+        print(json.dumps(catalog), file=out)
+        return 0
+
     needed: set[str] = set()
     for name in wanted:
         print(f"{name}:", file=out)
