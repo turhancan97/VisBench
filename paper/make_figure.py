@@ -2,15 +2,16 @@
 
     python3 paper/make_figure.py        # writes paper/figure.png
 
-Reads ``video/data.json``, which ``video/extract_data.py`` generates from the
-committed corpus. Regenerate that file first whenever the corpus changes, so
-the figure and the leaderboard cannot disagree. Needs only matplotlib, not
-visbench or torch.
+Reads the committed corpus directly, through the same loader
+``scripts/analyse_board_correlates.py`` uses, so the figure always shows the
+current boards. It used to read ``video/data.json``, but that file is frozen
+with the published film, whose narration quotes the corpus as it stood then.
+Needs only matplotlib, not visbench or torch.
 """
 
 from __future__ import annotations
 
-import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -20,7 +21,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT / "video" / "data.json").read_text())
+sys.path.insert(0, str(ROOT / "scripts"))
+from analyse_board_correlates import CORPUS, load_boards, load_levels  # noqa: E402
+
 OUT = Path(__file__).resolve().parent / "figure.png"
 
 LEVELS = ("high_level", "mid_level", "low_level")
@@ -29,9 +32,21 @@ LEVEL_COLOUR = {"high_level": "#8A6BDD", "mid_level": "#55A398", "low_level": "#
 BLUE, PALE = "#507AFF", "#EEF1F8"
 
 
+def board_ranks() -> tuple[dict[str, dict[str, int]], dict[str, str], dict[str, float]]:
+    """``(ranks, levels, mean_rank)``: rank 1 is best, every board oriented alike."""
+    boards, levels = load_boards(CORPUS), load_levels(CORPUS)
+    ranks = {}
+    for task, board in boards.items():
+        order = sorted(board, key=board.get, reverse=True)
+        ranks[task] = {name: order.index(name) + 1 for name in board}
+    names = next(iter(ranks.values()))
+    mean_rank = {b: sum(r[b] for r in ranks.values()) / len(ranks) for b in names}
+    return ranks, levels, mean_rank
+
+
 def main() -> None:
-    ranks, levels = DATA["ranks"], DATA["levels"]
-    rows = sorted(DATA["mean_rank"], key=DATA["mean_rank"].get)
+    ranks, levels, mean_rank = board_ranks()
+    rows = sorted(mean_rank, key=mean_rank.get)
     columns = [p for level in LEVELS for p in levels if levels[p] == level]
     n = len(rows)
     grid = [[ranks[p][b] for p in columns] for b in rows]
@@ -50,7 +65,7 @@ def main() -> None:
     ax.set_xticklabels(columns, rotation=45, ha="right", rotation_mode="anchor", fontsize=9)
     ax.set_yticks(range(n))
     ax.set_yticklabels(
-        [f"{b}  ({DATA['mean_rank'][b]:.1f})" for b in rows], fontsize=9
+        [f"{b}  ({mean_rank[b]:.1f})" for b in rows], fontsize=9
     )
     ax.tick_params(length=0)
     for spine in ax.spines.values():
