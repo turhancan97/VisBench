@@ -20,23 +20,39 @@
 
 ---
 
+## No vision backbone wins everywhere
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/turhancan97/VisBench/main/paper/figure.png" alt="A grid of ranks: fourteen vision backbones (rows) on twenty probes (columns) grouped into high-, mid- and low-level vision. No row is ranked first everywhere; DINOv2-B/14 has the best mean rank, DINO-B/8 leads every low-level probe, and ImageNet-supervised CNNs lead object classification while trailing on geometry." width="900">
+</p>
+
+<p align="center">
+  <em>Each backbone's rank (1 = best) on each of twenty probes, read from the committed corpus.
+  The model that leads object classification trails on depth; the one that leads every low-level
+  probe is mid-table on semantics. Every number is on the
+  <a href="https://turhancan97.github.io/VisBench/probes/leaderboard.html">leaderboard</a>.</em>
+</p>
+
+**VisBench measures what a vision backbone's frozen features actually encode** —
+semantics, 3D geometry, low-level signal — by fitting small probes on top of
+them. It covers DINOv2, DINO, CLIP, SigLIP, MAE, SAM, supervised ViTs, ResNets
+and ConvNeXts as registered names, takes **your own PyTorch model** in a few lines,
+and writes a record of exactly how every number was produced, so two results
+are only ever compared when they are comparable.
+
+```bash
+pip install visbench
+visbench demo                                                  # a real probe, no dataset needed
+visbench run retrieval --data /path/to/imagenette2 --split val --backbone dinov2_vitb14
+visbench run classification --data /path/to/imagenette2 --backbone my_models.py:make   # your model
+```
+
 > **Status: v0.29.0.** Twenty probes across high, mid and low level, fourteen
 > backbones from three families, and a committed corpus covering **280 board
 > cells** — twenty boards, fourteen backbones each, every one of them
 > reproducible from the flags in its own record. The full
 > documentation, including a generated API reference, is at
 > **[https://turhancan97.github.io/VisBench](https://turhancan97.github.io/VisBench/)**.
-
-## Watch the explainer
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=giKxewO0-lo"><img src="https://img.youtube.com/vi/giKxewO0-lo/maxresdefault.jpg" alt="Which Vision Backbone Is Best? It Depends on the Question | VisBench (3:30, on YouTube)" width="640"></a>
-</p>
-
-<p align="center">
-  <em>3.5 minutes: what a probe is, why the boards disagree, which placements survive a re-fit,
-  and two biases every seed shared. Every number on screen comes from the committed corpus.</em>
-</p>
 
 ## Try it in thirty seconds
 
@@ -75,6 +91,17 @@ visbench demo --noise 90      # top1 ~0.31, against a chance of 0.25
 A probe whose score does not move when you destroy the signal is not measuring
 the signal. That slide into chance is the demo's actual point.
 
+## Watch the explainer
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=giKxewO0-lo"><img src="https://img.youtube.com/vi/giKxewO0-lo/maxresdefault.jpg" alt="Which Vision Backbone Is Best? It Depends on the Question | VisBench (3:30, on YouTube)" width="640"></a>
+</p>
+
+<p align="center">
+  <em>3.5 minutes: what a probe is, why the boards disagree, which placements survive a re-fit,
+  and two biases every seed shared. Every number on screen comes from the committed corpus.</em>
+</p>
+
 ## Install
 
 ```bash
@@ -101,9 +128,8 @@ pooling, layers and protocol produced it, and explicit rules decide which
 records may be ranked against each other at all.
 
 VisBench answers one question with as little ceremony as possible: *what does
-this vision backbone actually encode?*
-
-as `root/<class_name>/<image>`:
+this vision backbone actually encode?* In Python, with a labelled folder laid
+out as `root/<class_name>/<image>`:
 
 ```python
 import visbench
