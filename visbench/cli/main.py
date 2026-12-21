@@ -330,7 +330,7 @@ def _command_list(args: argparse.Namespace, out: Any) -> int:
                 data[name] = [
                     {
                         "name": entry,
-                        "level": registry.get_task_class(entry).level,
+                        "level": getattr(registry.get_task_class(entry), "level", None),
                         "summary": spec_for(entry).summary if entry in supported_probes() else None,
                     }
                     for entry in entries
