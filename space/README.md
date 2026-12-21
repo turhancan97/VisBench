@@ -23,7 +23,7 @@ tags:
 
 An interactive view of the [VisBench](https://github.com/turhancan97/VisBench)
 corpus: fourteen pretrained vision backbones (DINOv2, DINO, CLIP, SigLIP, MAE,
-SAM, supervised ViTs, ResNets, ConvNeXts), each probed on its frozen features
+supervised ViTs, ResNets, ConvNeXts), each probed on its frozen features
 across twenty tasks in high-, mid- and low-level vision.
 
 Every number is generated from the committed corpus by
