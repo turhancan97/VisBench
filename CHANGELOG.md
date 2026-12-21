@@ -9,6 +9,16 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ## [Unreleased]
 
+### Added
+
+- **`--backbone module:attr` on the CLI** (#188). `visbench run`, `show` and
+  `cache clear` accept `module:attr` or `path/to/file.py:attr`, naming a
+  `CustomBackbone` or a factory returning one, so your own model can be probed
+  from the shell. The name must be distinct (a registered name or the default
+  `"custom"` is refused), since a collision would replace another model's
+  column on a board. It is constructed before `run()` seeds, as the Python
+  escape hatch is, and a test pins that both paths train an identical head.
+
 ### Fixed
 
 - **A probe loaded from an artifact could not be saved again.** The dense,

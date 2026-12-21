@@ -17,6 +17,7 @@ from typing import Any
 import visbench
 from visbench import registry
 from visbench.cache import DEFAULT_CACHE_DIR, FeatureCache
+from visbench.cli.backbone_spec import construct_backbone, resolve_backbone
 from visbench.cli.datasets import showable_probes, spec_for, supported_probes
 
 __all__ = ["main", "build_parser"]
@@ -54,7 +55,12 @@ def _add_run_common(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="'hf:' label column (default: first ClassLabel feature)",
     )
-    parser.add_argument("--backbone", default="dinov2_vits14", help="see `visbench list backbones`")
+    parser.add_argument(
+        "--backbone",
+        default="dinov2_vits14",
+        help="see `visbench list backbones`. Or `module:attr` / `path/to/file.py:attr` "
+        "naming a CustomBackbone (or a factory returning one) with a distinct name",
+    )
     parser.add_argument(
         "--limit",
         type=int,
@@ -131,7 +137,8 @@ def _add_show_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--backbone",
         default=None,
-        help="see `visbench list backbones`. Required for correspondence and retrieval, "
+        help="see `visbench list backbones`, or `module:attr` for a custom one. "
+        "Required for correspondence and retrieval, "
         "whose content *is* the features, and with --predict-from. Optional for "
         "similarity, which draws the human vote without one, and unused elsewhere",
     )
@@ -357,7 +364,7 @@ def _command_cache(args: argparse.Namespace, out: Any) -> int:
     if args.backbone is not None:
         # The directory is named after the cache key, not the registered name —
         # resolving it here means `--backbone resnet50` does what it looks like.
-        key = visbench.get_backbone(args.backbone).cache_key()
+        key = construct_backbone(args.backbone).cache_key()
     removed = cache.clear(backbone_key=key)
     print(f"removed {removed} entries for {target}", file=out)
     return 0
@@ -409,8 +416,11 @@ def _command_run(args: argparse.Namespace, out: Any) -> int:
     # seeded from a different state and every trained probe would score
     # differently, with the record showing the same seed. --push-to must not be
     # able to move a number.
+    # A `module:attr` spec is constructed here, before run()'s set_seed, as the
+    # Python escape hatch does (see visbench/cli/backbone_spec.py); a registry
+    # name still goes in unconstructed.
     result = visbench.run(
-        args.backbone,
+        resolve_backbone(args.backbone, device=args.device),
         probe,
         splits.evaluate,
         train_dataset=splits.train,
@@ -637,7 +647,7 @@ def _draw(
         if args.predict_from is not None:
             from visbench.hub import load_probe
 
-            backbone = visbench.get_backbone(args.backbone, device=args.device)
+            backbone = construct_backbone(args.backbone, device=args.device)
             probe = load_probe(args.predict_from, backbone=backbone, task=probe)
             features = _pooled_features(args, probe, dataset, out)
             predictions = probe.predict(features, dataset.labels())[indices]
@@ -671,7 +681,7 @@ def _pooled_features(args: argparse.Namespace, probe: Any, dataset: Any, out: An
     """
     if not args.quiet:
         print(f"loading {args.backbone} and extracting {len(dataset)} images...", file=out)
-    backbone = visbench.get_backbone(args.backbone, device=args.device)
+    backbone = construct_backbone(args.backbone, device=args.device)
     return FeatureCache(root=args.cache, enabled=not args.no_cache).extract_dataset(
         backbone,
         dataset,
@@ -699,7 +709,7 @@ def _match_page(
     if not args.quiet:
         print(f"loading {args.backbone} and matching {len(indices)} pairs...", file=out)
 
-    backbone = visbench.get_backbone(args.backbone, device=args.device)
+    backbone = construct_backbone(args.backbone, device=args.device)
     pairs = dataset.subset(indices)
     views = FeatureCache(root=args.cache, enabled=not args.no_cache).materialise(
         backbone,
@@ -735,7 +745,7 @@ def _predictions(
     if not args.quiet:
         print(f"loading {args.backbone} and the head from {args.predict_from}...", file=out)
 
-    backbone = visbench.get_backbone(args.backbone, device=args.device)
+    backbone = construct_backbone(args.backbone, device=args.device)
     probe = visbench.get_probe(args.probe, **spec.probe_kwargs(args))
     probe = load_probe(args.predict_from, backbone=backbone, task=probe)
 
