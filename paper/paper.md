@@ -15,7 +15,7 @@ authors:
 affiliations:
   - name: Independent Researcher, Poland
     index: 1
-date: 26 November 2026
+date: 21 December 2026
 bibliography: paper.bib
 ---
 
