@@ -39,8 +39,8 @@
 
 **VisBench measures what a vision backbone's frozen features actually encode** —
 semantics, 3D geometry, low-level signal — by fitting small probes on top of
-them. It covers DINOv2, DINO, CLIP, SigLIP, MAE, SAM, supervised ViTs, ResNets
-and ConvNeXts as registered names, takes **your own PyTorch model** in a few lines,
+them. It covers DINOv2, DINO, CLIP, SigLIP, MAE, supervised ViTs (one trained with
+the SAM optimiser), ResNets and ConvNeXts as registered names, takes **your own PyTorch model** in a few lines,
 and writes a record of exactly how every number was produced, so two results
 are only ever compared when they are comparable.
 
