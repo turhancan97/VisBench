@@ -238,6 +238,14 @@ add the clamp.
 
 Releases and PyPI uploads are the maintainer's.
 
+## Thank you
+
+Every issue, review and pull request makes the corpus more trustworthy. If VisBench
+has been useful to you, starring the
+[repository](https://github.com/turhancan97/VisBench) is the simplest way to
+help other researchers find it. It is entirely optional and never a condition
+for a review.
+
 ## Questions
 
 Open an [issue](https://github.com/turhancan97/VisBench/issues). A question that

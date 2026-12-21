@@ -5,6 +5,12 @@ body:
   - type: markdown
     attributes:
       value: |
+        Thanks for taking the time to file this. If VisBench is useful to you, a
+        ⭐ on the [repository](https://github.com/turhancan97/VisBench) helps other
+        researchers find it.
+  - type: markdown
+    attributes:
+      value: |
         A number that looks wrong counts as a bug here, even if nothing crashed.
         That is the failure mode this project cares most about.
 

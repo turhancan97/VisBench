@@ -5,6 +5,12 @@ body:
   - type: markdown
     attributes:
       value: |
+        Thanks for taking the time to file this. If VisBench is useful to you, a
+        ⭐ on the [repository](https://github.com/turhancan97/VisBench) helps other
+        researchers find it.
+  - type: markdown
+    attributes:
+      value: |
         The candidate task backlog lives in
         [docs/roadmap.md](https://github.com/turhancan97/VisBench/blob/main/docs/roadmap.md) —
         worth a look first, since it records which ideas are cheap and which
