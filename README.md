@@ -33,6 +33,10 @@
   <a href="https://turhancan97.github.io/VisBench/probes/leaderboard.html">leaderboard</a>.</em>
 </p>
 
+<p align="center">
+  <a href="https://huggingface.co/spaces/turhancan97/visbench-leaderboard"><strong>Explore the interactive leaderboard on Hugging Face →</strong></a>
+</p>
+
 **VisBench measures what a vision backbone's frozen features actually encode** —
 semantics, 3D geometry, low-level signal — by fitting small probes on top of
 them. It covers DINOv2, DINO, CLIP, SigLIP, MAE, SAM, supervised ViTs, ResNets

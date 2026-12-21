@@ -51,6 +51,76 @@ T_CRITICAL_N5 = 2.776
 
 LEVEL_ORDER = {"high_level": 0, "mid_level": 1, "low_level": 2}
 
+#: How the page names each task, what it asks, and on which data. Display only:
+#: the record's own ``task`` and ``dataset`` fields stay what the corpus says
+#: (several say just ``val``, which is why the dataset is restated here).
+TASKS: dict[str, tuple[str, str, str]] = {
+    "classification": ("Object Classification", "Which object category?", "Imagenette"),
+    "scene_classification": ("Scene Classification", "Which kind of place?", "Places365"),
+    "fine_grained_classification": (
+        "Fine-grained Classification",
+        "Which bird species?",
+        "CUB-200-2011",
+    ),
+    "vehicle_classification": (
+        "Vehicle Classification",
+        "Which car model?",
+        "Stanford Cars (pinned split)",
+    ),
+    "retrieval": ("Image Retrieval", "Are nearest neighbours the same class?", "Imagenette"),
+    "detection": ("Object Detection", "Where are the objects, and what are they?", "PASCAL VOC"),
+    "semantic_segmentation": (
+        "Semantic Segmentation",
+        "Which class is each pixel?",
+        "PASCAL VOC 2012",
+    ),
+    "instance_segmentation": (
+        "Instance Segmentation",
+        "Which pixels belong to each object?",
+        "PASCAL VOC 2012",
+    ),
+    "scene_parsing": ("Scene Parsing", "Which of 40 indoor classes is each pixel?", "NYUv2-40"),
+    "correspondence": (
+        "Correspondence",
+        "Which pixel matches which across two views?",
+        "Imagenette homographies",
+    ),
+    "depth": ("Depth Estimation", "How far away is each pixel?", "NYUv2"),
+    "surface_normal": ("Surface Normals", "Which way does each surface face?", "NYUv2"),
+    "generic_segmentation": (
+        "Figure-Ground Segmentation",
+        "Object or background?",
+        "PASCAL VOC 2012",
+    ),
+    "similarity": ("Perceptual Similarity", "Which image looks closer to people?", "NIGHTS"),
+    "occlusion_edge": ("Occlusion Edges", "Where does depth break?", "Taskonomy"),
+    "relative_pose": ("Relative Camera Pose", "How did the camera move?", "NAVI"),
+    "edge": ("Texture Edges", "Where does intensity change?", "Taskonomy"),
+    "corner": ("Corners", "Where are the corners?", "Taskonomy"),
+    "keypoints2d": ("2D Keypoints", "Where are the salient points?", "Taskonomy"),
+    "orientation": ("Local Orientation", "Which way does local structure run?", "Taskonomy"),
+}
+
+#: Display name and training family per backbone. ``sam_vitb16`` is timm's
+#: ``vit_base_patch16_224.sam_in1k``: a supervised ViT trained with the
+#: sharpness-aware minimisation optimiser, not Segment Anything.
+BACKBONES: dict[str, tuple[str, str]] = {
+    "dinov2_vits14": ("DINOv2 ViT-S/14", "self-supervised"),
+    "dinov2_vitb14": ("DINOv2 ViT-B/14", "self-supervised"),
+    "dino_vitb16": ("DINO ViT-B/16", "self-supervised"),
+    "dino_vitb8": ("DINO ViT-B/8", "self-supervised"),
+    "mae_vitb16": ("MAE ViT-B/16", "self-supervised"),
+    "clip_vitb16": ("CLIP ViT-B/16", "image-text"),
+    "clip_vitb32": ("CLIP ViT-B/32", "image-text"),
+    "clip_convnext_base": ("CLIP ConvNeXt-B", "image-text"),
+    "siglip_vitb16": ("SigLIP ViT-B/16", "image-text"),
+    "supervised_vitb16": ("Supervised ViT-B/16", "supervised"),
+    "sam_vitb16": ("ViT-B/16 (SAM optimiser)", "supervised"),
+    "convnext_base": ("ConvNeXt-B", "supervised"),
+    "resnet50": ("ResNet-50", "supervised"),
+    "resnet18": ("ResNet-18", "supervised"),
+}
+
 
 def _sweeps() -> dict[str, Path]:
     found = {path.stem: path for path in SWEEP_DIR.glob("*.jsonl")}
@@ -102,9 +172,13 @@ def export() -> dict:
         ranked, extra = board_columns(cells)
         ordered = [r for r, _ in rank(cells, headline)]
         order = [r.backbone for r in ordered]
+        label, question, dataset_label = TASKS[task]
         boards.append(
             {
                 "task": task,
+                "label": label,
+                "question": question,
+                "dataset_label": dataset_label,
                 "level": key.level,
                 "protocol": key.protocol,
                 "dataset": key.dataset,
@@ -133,6 +207,9 @@ def export() -> dict:
         "corpus_records": len(corpus),
         "board_cells": sum(len(b["rows"]) for b in boards),
         "backbones": backbones,
+        "backbone_info": {
+            name: {"label": BACKBONES[name][0], "family": BACKBONES[name][1]} for name in backbones
+        },
         "boards": boards,
     }
 

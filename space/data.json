@@ -18,9 +18,70 @@
   "siglip_vitb16",
   "supervised_vitb16"
  ],
+ "backbone_info": {
+  "clip_convnext_base": {
+   "label": "CLIP ConvNeXt-B",
+   "family": "image-text"
+  },
+  "clip_vitb16": {
+   "label": "CLIP ViT-B/16",
+   "family": "image-text"
+  },
+  "clip_vitb32": {
+   "label": "CLIP ViT-B/32",
+   "family": "image-text"
+  },
+  "convnext_base": {
+   "label": "ConvNeXt-B",
+   "family": "supervised"
+  },
+  "dino_vitb16": {
+   "label": "DINO ViT-B/16",
+   "family": "self-supervised"
+  },
+  "dino_vitb8": {
+   "label": "DINO ViT-B/8",
+   "family": "self-supervised"
+  },
+  "dinov2_vitb14": {
+   "label": "DINOv2 ViT-B/14",
+   "family": "self-supervised"
+  },
+  "dinov2_vits14": {
+   "label": "DINOv2 ViT-S/14",
+   "family": "self-supervised"
+  },
+  "mae_vitb16": {
+   "label": "MAE ViT-B/16",
+   "family": "self-supervised"
+  },
+  "resnet18": {
+   "label": "ResNet-18",
+   "family": "supervised"
+  },
+  "resnet50": {
+   "label": "ResNet-50",
+   "family": "supervised"
+  },
+  "sam_vitb16": {
+   "label": "ViT-B/16 (SAM optimiser)",
+   "family": "supervised"
+  },
+  "siglip_vitb16": {
+   "label": "SigLIP ViT-B/16",
+   "family": "image-text"
+  },
+  "supervised_vitb16": {
+   "label": "Supervised ViT-B/16",
+   "family": "supervised"
+  }
+ },
  "boards": [
   {
    "task": "classification",
+   "label": "Object Classification",
+   "question": "Which object category?",
+   "dataset_label": "Imagenette",
    "level": "high_level",
    "protocol": null,
    "dataset": "val",
@@ -209,6 +270,9 @@
   },
   {
    "task": "detection",
+   "label": "Object Detection",
+   "question": "Where are the objects, and what are they?",
+   "dataset_label": "PASCAL VOC",
    "level": "high_level",
    "protocol": "visbench_anchor_free_det",
    "dataset": "detection_folder",
@@ -428,6 +492,9 @@
   },
   {
    "task": "fine_grained_classification",
+   "label": "Fine-grained Classification",
+   "question": "Which bird species?",
+   "dataset_label": "CUB-200-2011",
    "level": "high_level",
    "protocol": "visbench_fine_grained_linear_probe",
    "dataset": "val",
@@ -616,6 +683,9 @@
   },
   {
    "task": "instance_segmentation",
+   "label": "Instance Segmentation",
+   "question": "Which pixels belong to each object?",
+   "dataset_label": "PASCAL VOC 2012",
    "level": "high_level",
    "protocol": "visbench_anchor_free_instance",
    "dataset": "voc_instance",
@@ -853,6 +923,9 @@
   },
   {
    "task": "retrieval",
+   "label": "Image Retrieval",
+   "question": "Are nearest neighbours the same class?",
+   "dataset_label": "Imagenette",
    "level": "high_level",
    "protocol": null,
    "dataset": "val",
@@ -1011,6 +1084,9 @@
   },
   {
    "task": "scene_classification",
+   "label": "Scene Classification",
+   "question": "Which kind of place?",
+   "dataset_label": "Places365",
    "level": "high_level",
    "protocol": "visbench_scene_linear_probe",
    "dataset": "val",
@@ -1133,6 +1209,9 @@
   },
   {
    "task": "scene_parsing",
+   "label": "Scene Parsing",
+   "question": "Which of 40 indoor classes is each pixel?",
+   "dataset_label": "NYUv2-40",
    "level": "high_level",
    "protocol": "visbench_scene_parsing+std",
    "dataset": "test",
@@ -1357,6 +1436,9 @@
   },
   {
    "task": "semantic_segmentation",
+   "label": "Semantic Segmentation",
+   "question": "Which class is each pixel?",
+   "dataset_label": "PASCAL VOC 2012",
    "level": "high_level",
    "protocol": "visbench_semantic_seg+std",
    "dataset": "VOC2012",
@@ -1581,6 +1663,9 @@
   },
   {
    "task": "vehicle_classification",
+   "label": "Vehicle Classification",
+   "question": "Which car model?",
+   "dataset_label": "Stanford Cars (pinned split)",
    "level": "high_level",
    "protocol": "visbench_vehicle_linear_probe",
    "dataset": "val",
@@ -1769,6 +1854,9 @@
   },
   {
    "task": "correspondence",
+   "label": "Correspondence",
+   "question": "Which pixel matches which across two views?",
+   "dataset_label": "Imagenette homographies",
    "level": "mid_level",
    "protocol": null,
    "dataset": "val",
@@ -2135,6 +2223,9 @@
   },
   {
    "task": "depth",
+   "label": "Depth Estimation",
+   "question": "How far away is each pixel?",
+   "dataset_label": "NYUv2",
    "level": "mid_level",
    "protocol": "probe3d+std",
    "dataset": "test",
@@ -2377,6 +2468,9 @@
   },
   {
    "task": "generic_segmentation",
+   "label": "Figure-Ground Segmentation",
+   "question": "Object or background?",
+   "dataset_label": "PASCAL VOC 2012",
    "level": "mid_level",
    "protocol": "visbench_binary_seg+std",
    "dataset": "voc_binary",
@@ -2583,6 +2677,9 @@
   },
   {
    "task": "occlusion_edge",
+   "label": "Occlusion Edges",
+   "question": "Where does depth break?",
+   "dataset_label": "Taskonomy",
    "level": "mid_level",
    "protocol": "visbench_occlusion_edge_regression+std",
    "dataset": "taskonomy_edge_occlusion",
@@ -2835,6 +2932,9 @@
   },
   {
    "task": "relative_pose",
+   "label": "Relative Camera Pose",
+   "question": "How did the camera move?",
+   "dataset_label": "NAVI",
    "level": "mid_level",
    "protocol": "probe3d_pose",
    "dataset": "navi_v1",
@@ -3153,6 +3253,9 @@
   },
   {
    "task": "similarity",
+   "label": "Perceptual Similarity",
+   "question": "Which image looks closer to people?",
+   "dataset_label": "NIGHTS",
    "level": "mid_level",
    "protocol": "midvision_2afc",
    "dataset": "nights",
@@ -3327,6 +3430,9 @@
   },
   {
    "task": "surface_normal",
+   "label": "Surface Normals",
+   "question": "Which way does each surface face?",
+   "dataset_label": "NYUv2",
    "level": "mid_level",
    "protocol": "probe3d",
    "dataset": "test",
@@ -3587,6 +3693,9 @@
   },
   {
    "task": "corner",
+   "label": "Corners",
+   "question": "Where are the corners?",
+   "dataset_label": "Taskonomy",
    "level": "low_level",
    "protocol": "visbench_shi_tomasi_regression+std",
    "dataset": "val",
@@ -3839,6 +3948,9 @@
   },
   {
    "task": "edge",
+   "label": "Texture Edges",
+   "question": "Where does intensity change?",
+   "dataset_label": "Taskonomy",
    "level": "low_level",
    "protocol": "visbench_edge_regression+std",
    "dataset": "taskonomy_edge_texture",
@@ -4091,6 +4203,9 @@
   },
   {
    "task": "keypoints2d",
+   "label": "2D Keypoints",
+   "question": "Where are the salient points?",
+   "dataset_label": "Taskonomy",
    "level": "low_level",
    "protocol": "visbench_keypoint2d_regression+std",
    "dataset": "taskonomy_keypoints2d",
@@ -4343,6 +4458,9 @@
   },
   {
    "task": "orientation",
+   "label": "Local Orientation",
+   "question": "Which way does local structure run?",
+   "dataset_label": "Taskonomy",
    "level": "low_level",
    "protocol": "visbench_structure_tensor_orientation_regression+std",
    "dataset": "val",
