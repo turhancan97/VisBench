@@ -3,6 +3,12 @@
 Every probe against every backbone, in one place:
 [`LEADERBOARD.md`](https://github.com/turhancan97/VisBench/blob/main/LEADERBOARD.md).
 
+To explore it interactively, with each board sortable and the seed re-fit verdict
+shown between neighbouring rows, open the
+[VisBench leaderboard Space](https://huggingface.co/spaces/turhancan97/visbench-leaderboard)
+on Hugging Face. It is generated from the same corpus by
+[`scripts/export_space.py`](https://github.com/turhancan97/VisBench/blob/main/scripts/export_space.py).
+
 It is **generated** from
 [`results/corpus/visbench.jsonl`](https://github.com/turhancan97/VisBench/blob/main/results/corpus/visbench.jsonl)
 by
