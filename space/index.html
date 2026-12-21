@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisBench leaderboard: 14 vision backbones on 20 probes</title>
+<meta name="description" content="Interactive leaderboard: DINOv2, DINO, CLIP, SigLIP, MAE, SAM, supervised ViTs, ResNets and ConvNeXts probed on 20 computer vision tasks. Generated from the VisBench corpus.">
+<style>
+  :root {
+    --blue: #507aff; --pale: #eef1f8; --ink: #1e2028; --muted: #6b7080; --line: #e3e6ee;
+    --high: #8a6bdd; --mid: #55a398; --low: #eab34d; --bg: #ffffff; --card: #f7f8fb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { padding: 28px 24px 8px; max-width: 1280px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  h1 span { color: var(--blue); }
+  .lede { margin: 0; color: var(--muted); max-width: 820px; }
+  .links { margin-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+  .links a { color: var(--blue); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 48px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+  .controls label { font-size: 14px; color: var(--muted); }
+  button.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+                padding: 5px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
+  button.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid var(--line);
+           border-radius: 6px; background: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; }
+  /* rank grid */
+  table.grid { font-size: 13px; }
+  .grid th.col { height: 128px; vertical-align: bottom; padding: 0 0 6px; }
+  .grid th.col div { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+                     cursor: pointer; padding: 0 3px; }
+  .grid th.col div:hover { color: var(--blue); }
+  .grid th.lvl { font-size: 12px; font-weight: 600; padding: 2px 0; border-bottom: 3px solid; }
+  .grid th.row { text-align: right; padding: 0 10px 0 0; font-weight: 500; white-space: nowrap; }
+  .grid th.row small { color: var(--muted); font-weight: 400; }
+  .grid td { width: 38px; height: 30px; text-align: center; font-variant-numeric: tabular-nums;
+             cursor: pointer; border: 1px solid #fff; }
+  .grid tr.dim td, .grid tr.dim th { opacity: 0.25; }
+  .grid tr.focus th.row { color: var(--blue); }
+  .grid td.mean { cursor: default; font-weight: 600; background: #fff !important; color: var(--ink) !important; }
+  /* board */
+  #board h2 { margin: 26px 0 2px; font-size: 21px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 8px; word-break: break-word; }
+  .caveat { background: #fff7e6; border: 1px solid #f2d59b; border-radius: 8px; padding: 8px 12px;
+            font-size: 14px; margin: 8px 0; }
+  table.board { font-size: 14px; background: #fff; }
+  .board th, .board td { padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .board th { text-align: left; font-weight: 600; cursor: pointer; user-select: none; position: sticky; top: 0; background: #fff; }
+  .board th.num, .board td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .board th.ctx, .board td.ctx { color: var(--muted); }
+  .board th .dir { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .board td.best { font-weight: 700; }
+  .board tr.focus td { background: #eef2ff; }
+  .board td.rank { color: var(--muted); width: 28px; }
+  .board td.verdict { width: 56px; padding: 0 4px; text-align: center; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; }
+  .tag.tied { background: #fde8e8; color: #a23030; }
+  .tag.ordered { background: #e6f4ea; color: #276b3c; }
+  .tag.reversed { background: #fde8e8; color: #a23030; font-weight: 700; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 8px; max-width: 900px; }
+  footer { color: var(--muted); font-size: 13px; max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; }
+  footer a { color: var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1>No vision backbone wins <span>everywhere</span></h1>
+  <p class="lede">Fourteen pretrained vision backbones, each probed with small heads on its frozen
+  features across twenty tasks in high-, mid- and low-level vision. Click a cell or a column to open
+  that task's full board. Every number is generated from the
+  <a href="https://github.com/turhancan97/VisBench">VisBench</a> corpus, never typed in.</p>
+  <div class="links">
+    <a href="https://github.com/turhancan97/VisBench">GitHub</a>
+    <a href="https://turhancan97.github.io/VisBench/">Documentation</a>
+    <a href="https://pypi.org/project/visbench/">pip install visbench</a>
+    <a href="https://turhancan97.github.io/VisBench/guides/reading-a-board.html">How to read a board</a>
+  </div>
+</header>
+<main>
+  <div class="controls">
+    <label>Levels</label>
+    <span id="levels"></span>
+    <label style="margin-left:12px">Highlight</label>
+    <select id="focus"><option value="">no backbone</option></select>
+  </div>
+  <div class="card scroll"><table class="grid" id="grid"></table></div>
+  <p class="note">Rank 1 is best on that task. Rows are ordered by mean rank over the tasks shown.
+  A mean rank is a summary of this picture, not a score: VisBench never averages across tasks, because
+  the tasks disagree.</p>
+  <section id="board"></section>
+</main>
+<footer id="footer"></footer>
+<script>
+"use strict";
+const LEVELS = [["high_level", "high-level", "var(--high)"], ["mid_level", "mid-level", "var(--mid)"],
+                ["low_level", "low-level", "var(--low)"]];
+// Reading precision per board: several boards reproduce only to a measured floor,
+// so more digits would display noise as rank information (CORPUS_FINDINGS.md).
+const DIGITS = { detection: 3, instance_segmentation: 3, depth: 3, corner: 3, edge: 3,
+                 keypoints2d: 3, occlusion_edge: 3, orientation: 3, relative_pose: 3 };
+// Angles in degrees are read coarser: relative_pose to whole degrees, orientation
+// to 0.1 deg. Fractions on the same boards (accuracy at a threshold) keep DIGITS.
+const DEGREE_DIGITS = { relative_pose: 0, orientation: 1, surface_normal: 2 };
+const DEGREE_METRIC = /_deg$|^(mean|median|rmse|orientation_error)$/;
+const state = { levels: new Set(LEVELS.map(l => l[0])), focus: "", task: null, sort: null };
+let DATA;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else if (k === "style") node.style.cssText = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid != null) node.append(kid);
+  return node;
+};
+
+function shade(rank, n) {           // blue at rank 1, pale at rank n, as in the paper's figure
+  const t = (rank - 1) / Math.max(1, n - 1);
+  const mix = (a, b) => Math.round(a + (b - a) * t);
+  return { bg: `rgb(${mix(80, 238)},${mix(122, 241)},${mix(255, 248)})`, fg: rank <= n / 2 ? "#fff" : "#1e2028" };
+}
+
+function boardsShown() { return DATA.boards.filter(b => state.levels.has(b.level)); }
+
+function ranks(board) { const r = {}; board.rows.forEach((row, i) => { r[row.backbone] = i + 1; }); return r; }
+
+function renderControls() {
+  const box = document.getElementById("levels");
+  box.replaceChildren(...LEVELS.map(([key, name]) => el("button", {
+    class: "chip" + (state.levels.has(key) ? " on" : ""),
+    onclick: () => { if (state.levels.has(key) && state.levels.size > 1) state.levels.delete(key);
+                     else state.levels.add(key); renderAll(); } }, name)));
+}
+
+function renderGrid() {
+  const boards = boardsShown();
+  const rankOf = Object.fromEntries(boards.map(b => [b.task, ranks(b)]));
+  const n = DATA.backbones.length;
+  const mean = Object.fromEntries(DATA.backbones.map(name =>
+    [name, boards.reduce((s, b) => s + rankOf[b.task][name], 0) / boards.length]));
+  const rows = [...DATA.backbones].sort((a, b) => mean[a] - mean[b]);
+
+  const lvlRow = el("tr", {}, el("th"));
+  for (const [key, name, colour] of LEVELS) {
+    const span = boards.filter(b => b.level === key).length;
+    if (span) lvlRow.append(el("th", { class: "lvl", colspan: span, style: `color:${colour};border-color:${colour}` }, name));
+  }
+  lvlRow.append(el("th"));
+  const colRow = el("tr", {}, el("th"),
+    ...boards.map(b => el("th", { class: "col" }, el("div", { onclick: () => openBoard(b.task), title: b.task }, b.task))),
+    el("th", { class: "col" }, el("div", {}, "mean rank")));
+  const body = rows.map(name => {
+    const tr = el("tr", { class: state.focus ? (state.focus === name ? "focus" : "dim") : "" },
+      el("th", { class: "row" }, name));
+    for (const b of boards) {
+      const r = rankOf[b.task][name];
+      const c = shade(r, n);
+      tr.append(el("td", { style: `background:${c.bg};color:${c.fg}`, title: `${name} on ${b.task}: rank ${r} of ${n}`,
+                           onclick: () => { state.focus = name; syncFocus(); openBoard(b.task); } }, String(r)));
+    }
+    tr.append(el("td", { class: "mean" }, mean[name].toFixed(1)));
+    return tr;
+  });
+  document.getElementById("grid").replaceChildren(el("thead", {}, lvlRow, colRow), el("tbody", {}, ...body));
+}
+
+function fmt(task, value, metric) {
+  if (value == null || Number.isNaN(value)) return "—";
+  const bare = metric.replace(/^(ceiling|floor)_/, "");
+  const angle = task in DEGREE_DIGITS && DEGREE_METRIC.test(bare);
+  const d = angle ? DEGREE_DIGITS[task] : (DIGITS[task] ?? 4);
+  return Math.abs(value) >= 1000 ? value.toFixed(0) : value.toFixed(d);
+}
+
+function openBoard(task) {
+  state.task = task; state.sort = null; renderBoard();
+  document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "start" });
+  history.replaceState(null, "", "#" + task);
+}
+
+function renderBoard() {
+  const box = document.getElementById("board");
+  const board = DATA.boards.find(b => b.task === state.task);
+  if (!board) { box.replaceChildren(); return; }
+  const metricNames = board.metrics.map(m => m.name);
+  const higher = Object.fromEntries(board.metrics.map(m => [m.name, m.higher_is_better]));
+  const best = Object.fromEntries(metricNames.map(m => {
+    const vals = board.rows.map(r => r.values[m]);
+    return [m, higher[m] ? Math.max(...vals) : Math.min(...vals)];
+  }));
+  const sorted = state.sort === null;
+  let rows = board.rows.map((row, i) => ({ ...row, rank: i + 1 }));
+  if (!sorted) {
+    const { name, desc } = state.sort;
+    rows = [...rows].sort((a, b) => (desc ? -1 : 1) * (a.values[name] - b.values[name]));
+  }
+  const head = el("tr", {}, el("th", {}, "#"), el("th", { onclick: () => { state.sort = null; renderBoard(); } }, "backbone"),
+    ...(sorted ? [el("th", { title: "Seed re-fit verdict between this row and the one above" }, "vs above")] : []),
+    ...metricNames.map(m => el("th", { class: "num", title: "click to sort",
+      onclick: () => { state.sort = { name: m, desc: higher[m] }; renderBoard(); } },
+      m === board.headline ? `${m} ★` : m, " ", el("span", { class: "dir" }, higher[m] ? "↑" : "↓"))),
+    ...board.context.map(m => el("th", { class: "num ctx", title: "context, never ranked: what was available, not what was recovered" }, m)));
+  const body = rows.map((row, i) => {
+    const tr = el("tr", { class: row.backbone === state.focus ? "focus" : "" },
+      el("td", { class: "rank" }, String(row.rank)), el("td", {}, row.backbone));
+    if (sorted) {
+      let cell = "";
+      if (i > 0 && board.pairs) {
+        const p = board.pairs[i - 1];
+        if (p.verdict) cell = el("span", { class: "tag " + p.verdict, title: `paired t = ${p.t} over ${p.seeds} seeds` },
+                                 p.verdict === "ordered" ? "ordered" : p.verdict);
+      }
+      tr.append(el("td", { class: "verdict" }, cell));
+    }
+    for (const m of metricNames)
+      tr.append(el("td", { class: "num" + (row.values[m] === best[m] ? " best" : "") }, fmt(board.task, row.values[m], m)));
+    for (const m of board.context) tr.append(el("td", { class: "num ctx" }, fmt(board.task, row.values[m], m)));
+    return tr;
+  });
+  const level = LEVELS.find(l => l[0] === board.level);
+  const sweepNote = board.pairs
+    ? "“vs above” is the five-seed paired re-fit: “tied” means the two rows are not separable, however wide the gap looks."
+    : (["retrieval", "correspondence", "similarity"].includes(board.task)
+        ? "This probe is zero-shot: nothing is trained, so there is no seed to re-fit."
+        : "This board's seed sweep is held out, because it does not reproduce its own seed-0 cells; read neighbouring rows with care.");
+  box.replaceChildren(
+    el("h2", {}, board.task, " ", el("span", { class: "tag", style: `background:${level[2]};color:#fff;vertical-align:middle` }, level[1])),
+    el("div", { class: "meta" }, `ordered by ${board.headline} · ${board.describe}`),
+    board.caveat ? el("div", { class: "caveat" }, el("strong", {}, "Read this first. "), board.caveat.replace(/`|\*\*/g, "")) : null,
+    el("div", { class: "card scroll" }, el("table", { class: "board" }, el("thead", {}, head), el("tbody", {}, ...body))),
+    el("p", { class: "note" }, sweepNote, " Bold is the best value in each column. Values are shown to the precision the board reproduces to."));
+}
+
+function syncFocus() { document.getElementById("focus").value = state.focus; renderGrid(); }
+
+function renderAll() { renderControls(); renderGrid(); renderBoard(); }
+
+fetch("data.json").then(r => r.json()).then(data => {
+  DATA = data;
+  const sel = document.getElementById("focus");
+  for (const name of data.backbones) sel.append(el("option", { value: name }, name));
+  sel.addEventListener("change", () => { state.focus = sel.value; renderGrid(); renderBoard(); });
+  document.getElementById("footer").replaceChildren(
+    `Generated from VisBench ${data.visbench_version}: ${data.board_cells} board cells (${data.boards.length} boards × ${data.backbones.length} backbones), from ${data.corpus_records} committed records. `,
+    el("a", { href: "https://github.com/turhancan97/VisBench/blob/main/LEADERBOARD.md" }, "LEADERBOARD.md"),
+    " carries the same boards as text. Cite with DOI ",
+    el("a", { href: "https://doi.org/10.5281/zenodo.21822684" }, "10.5281/zenodo.21822684"), ".");
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  state.task = data.boards.some(b => b.task === wanted) ? wanted : "depth";
+  renderAll();
+});
+</script>
+</body>
+</html>
