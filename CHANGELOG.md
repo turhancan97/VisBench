@@ -11,6 +11,9 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Added
 
+- **JSON registry listing** (#224). `visbench list --json` emits machine-readable
+  probes, backbones and heads; the existing section filters also work with JSON.
+
 - **The leaderboard Space is public** at
   <https://huggingface.co/spaces/turhancan97/visbench-leaderboard>, with
   readable task and backbone names (each task's question and dataset, each

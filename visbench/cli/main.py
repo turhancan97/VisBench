@@ -209,6 +209,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     listing = commands.add_parser("list", help="show registered backbones, probes and heads")
     listing.add_argument("what", nargs="?", default="all", choices=_LIST_CHOICES)
+    listing.add_argument(
+        "--json", action="store_true", help="print the requested registries as JSON"
+    )
 
     run = commands.add_parser(
         "run",
@@ -319,6 +322,28 @@ def _command_list(args: argparse.Namespace, out: Any) -> int:
         "heads": list_heads,
     }
     wanted = list(sections) if args.what == "all" else [args.what]
+    if args.json:
+        data: dict[str, Any] = {}
+        for name in wanted:
+            entries = sections[name]()
+            if name == "probes":
+                data[name] = [
+                    {
+                        "name": entry,
+                        "level": registry.get_task_class(entry).level,
+                        "summary": spec_for(entry).summary if entry in supported_probes() else None,
+                    }
+                    for entry in entries
+                ]
+            elif name == "backbones":
+                data[name] = [
+                    {"name": entry, "missing_extra": registry.missing_extra(entry)}
+                    for entry in entries
+                ]
+            else:
+                data[name] = entries
+        print(json.dumps(data), file=out)
+        return 0
     needed: set[str] = set()
     for name in wanted:
         print(f"{name}:", file=out)

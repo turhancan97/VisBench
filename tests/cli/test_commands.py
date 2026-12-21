@@ -13,8 +13,10 @@ from PIL import Image
 
 import visbench
 from tests.cli.conftest import FAKE_BACKBONE
-from visbench.cli.datasets import spec_for
+from visbench import registry
+from visbench.cli.datasets import spec_for, supported_probes
 from visbench.cli.main import build_parser
+from visbench.heads import list_heads
 from visbench.results import read_records
 from visbench.utils.seed import set_seed
 
@@ -39,6 +41,48 @@ class TestList:
         result = run_cli("list", "backbones")
         for name in visbench.list_backbones():
             assert name in result.out
+
+    @pytest.mark.parametrize("what", ["all", "probes", "backbones", "heads"])
+    def test_json_matches_registries(self, run_cli, what):
+        args = ("list", "--json") if what == "all" else ("list", what, "--json")
+        result = run_cli(*args)
+        assert result.code == 0
+        expected = {
+            "probes": [
+                {
+                    "name": name,
+                    "level": registry.get_task_class(name).level,
+                    "summary": spec_for(name).summary if name in supported_probes() else None,
+                }
+                for name in visbench.list_probes()
+            ],
+            "backbones": [
+                {"name": name, "missing_extra": registry.missing_extra(name)}
+                for name in visbench.list_backbones()
+            ],
+            "heads": list_heads(),
+        }
+        assert json.loads(result.out) == (expected if what == "all" else {what: expected[what]})
+
+    def test_json_includes_python_only_probe(self, run_cli, monkeypatch):
+        class CustomProbe:
+            level = "mid_level"
+
+        original = registry.get_task_class
+
+        def lookup(name):
+            return CustomProbe if name == "custom_probe" else original(name)
+
+        names = visbench.list_probes()
+        monkeypatch.setattr(visbench, "list_probes", lambda: [*names, "custom_probe"])
+        monkeypatch.setattr(registry, "get_task_class", lookup)
+        result = run_cli("list", "probes", "--json")
+        assert result.code == 0
+        assert json.loads(result.out)["probes"][-1] == {
+            "name": "custom_probe",
+            "level": "mid_level",
+            "summary": None,
+        }
 
 
 class TestCache:
