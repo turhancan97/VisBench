@@ -92,7 +92,8 @@ table { border-collapse: separate; border-spacing: 0; }
 .grid tr.dim th.row, .grid tr.dim td { opacity: .2; }
 .grid tr.focus th.row { color: var(--accent); font-weight: 700; }
 
-.board-head { padding: 22px 24px 4px; }
+.board-head { padding: 22px 24px 4px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.board-head .btn { font-family: inherit; font-size: 13px; padding: 7px 13px; cursor: pointer; }
 .board-head h3 { font-size: 22px; margin: 0; letter-spacing: -.015em; }
 .board-head .q { color: var(--ink-2); margin: 2px 0 0; font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -349,6 +350,28 @@ function openBoard(task, scroll) {
   if (scroll) document.getElementById("board-section").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// Quote a field only when it needs it (RFC 4180).
+const csvField = v => {
+  const s = v == null ? "" : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+// Raw values from data.json, not the rounded display, in the row order on screen.
+function boardCsv(rows, columns) {
+  const lines = [["rank", "backbone", ...columns],
+                 ...rows.map(r => [r.rank, label(r.backbone), ...columns.map(m => r.values[m])])];
+  return lines.map(line => line.map(csvField).join(",") + "\r\n").join("");
+}
+
+function downloadCsv(task, rows, columns) {
+  const url = URL.createObjectURL(new Blob([boardCsv(rows, columns)], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: `visbench-${task}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderBoard() {
   const b = BYTASK[state.task];
   const names = b.metrics.map(m => m.name);
@@ -404,12 +427,15 @@ function renderBoard() {
     : "";
   document.getElementById("board").replaceChildren(
     el("div", { class: "board-head" },
-      el("h3", {}, b.label), el("p", { class: "q" }, b.question),
-      el("div", { class: "chips" },
-        el("span", { class: "chip level", style: `background:${lv[2]}` }, lv[1]),
-        el("span", { class: "chip" }, b.dataset_label),
-        el("span", { class: "chip" }, `ranked by ${metricLabel(b.task, b.headline)}`),
-        b.pairs ? el("span", { class: "chip" }, "5-seed re-fits") : null)),
+      el("div", {},
+        el("h3", {}, b.label), el("p", { class: "q" }, b.question),
+        el("div", { class: "chips" },
+          el("span", { class: "chip level", style: `background:${lv[2]}` }, lv[1]),
+          el("span", { class: "chip" }, b.dataset_label),
+          el("span", { class: "chip" }, `ranked by ${metricLabel(b.task, b.headline)}`),
+          b.pairs ? el("span", { class: "chip" }, "5-seed re-fits") : null)),
+      el("button", { class: "btn", type: "button", title: "Every metric on this board at full precision",
+        onclick: () => downloadCsv(b.task, rows, [...ordered, ...b.context]) }, "Download CSV")),
     b.caveat ? el("div", { class: "caveat" }, el("b", {}, "Read this first. "), b.caveat.replace(/`|\*/g, "")) : null,
     el("div", { class: "scroll" }, el("table", { class: "tbl" }, el("thead", {}, head), el("tbody", {}, body))),
     el("div", { class: "board-foot" },
