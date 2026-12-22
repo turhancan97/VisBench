@@ -14,6 +14,9 @@ so it stands on its own rather than assuming you have read the ones above it.
 - `visbench list --json` prints probe levels and summaries, backbone names
   and missing extras, and head names. A section like `list probes --json`
   limits the object to that section (#224).
+- A **Download CSV** button on the leaderboard Space saves the open board:
+  rank, backbone name and every metric and context column, at full precision
+  (#226).
 
 - **The leaderboard Space is public** at
   <https://huggingface.co/spaces/turhancan97/visbench-leaderboard>, with
