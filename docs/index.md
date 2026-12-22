@@ -130,6 +130,7 @@ guides/dense-probes
 guides/visualising
 guides/sharing
 guides/reading-a-board
+guides/glossary
 ```
 
 ```{toctree}
