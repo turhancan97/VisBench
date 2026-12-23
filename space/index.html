@@ -277,6 +277,26 @@ function fmt(task, value, metric) {
   return value.toFixed(angle ? DEGREE_DIGITS[task] : (DIGITS[task] ?? 4));
 }
 
+// The open task, then whatever differs from the defaults: #depth&focus=mae_vitb16&sort=edge&levels=mid_level,low_level
+function writeHash() {
+  const parts = [state.task];
+  if (state.focus) parts.push(`focus=${state.focus}`);
+  if (state.sortTask) parts.push(`sort=${state.sortTask}`);
+  if (state.levels.size < LEVELS.length) parts.push(`levels=${LEVELS.map(l => l[0]).filter(k => state.levels.has(k)).join(",")}`);
+  history.replaceState(null, "", "#" + parts.join("&"));
+}
+
+// Names that are not on this page are ignored, so old and mistyped links still open.
+function readHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const task = [...params.keys()][0], focus = params.get("focus"), sort = params.get("sort");
+  const levels = (params.get("levels") ?? "").split(",").filter(levelOf);
+  if (Object.hasOwn(BYTASK, task)) state.task = task;
+  if (DATA.backbones.includes(focus)) state.focus = focus;
+  if (levels.length) state.levels = new Set(levels);
+  if (shownBoards().some(b => b.task === sort)) state.sortTask = sort;
+}
+
 const shownBoards = () => DATA.boards.filter(b => state.levels.has(b.level));
 
 function renderStats() {
@@ -339,13 +359,14 @@ function renderGrid() {
     return tr;
   });
   document.getElementById("grid").replaceChildren(el("thead", {}, lvl, cols), el("tbody", {}, body));
+  writeHash();
 }
 
 function openBoard(task, scroll) {
   state.task = task; state.sort = null;
   document.getElementById("taskpick").value = task;
   renderBoard();
-  history.replaceState(null, "", "#" + task);
+  writeHash();
   if (scroll) document.getElementById("board-section").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -434,8 +455,8 @@ fetch("data.json").then(r => r.json()).then(data => {
       el("a", { href: "https://github.com/turhancan97/VisBench/blob/main/LEADERBOARD.md" }, "LEADERBOARD.md"), " has the same boards as text."),
     el("p", {}, "Cite VisBench: ", el("a", { href: "https://doi.org/10.5281/zenodo.21822684" }, "doi:10.5281/zenodo.21822684"),
       " · Evaluation protocols follow probe3d (El Banani et al., CVPR 2024) and Chen, Marks & Cheng (2024)."));
-  const wanted = decodeURIComponent(location.hash.slice(1));
-  if (BYTASK[wanted]) state.task = wanted;
+  readHash();
+  focus.value = state.focus;
   renderStats(); renderToolbar(); renderGrid(); openBoard(state.task, false);
 });
 </script>
