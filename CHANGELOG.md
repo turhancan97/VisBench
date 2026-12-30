@@ -36,6 +36,8 @@ so it stands on its own rather than assuming you have read the ones above it.
   `"custom"` is refused), since a collision would replace another model's
   column on a board. It is constructed before `run()` seeds, as the Python
   escape hatch is, and a test pins that both paths train an identical head.
+- Links to the leaderboard Space keep the highlighted backbone, the level
+  filter and the grid's sort task, not only the open board (#227).
 
 ### Fixed
 
