@@ -11,6 +11,8 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Added
 
+- **A glossary page for the guides** (`docs/guides/glossary.md`).
+
 - `visbench list --json` prints probe levels and summaries, backbone names
   and missing extras, and head names. A section like `list probes --json`
   limits the object to that section (#224).
