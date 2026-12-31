@@ -36,8 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both ends of the supported range from pyproject `requires-python`.
-        python-version: ["3.10", "3.12"]
+        # The floor from pyproject `requires-python`, and the two newest releases.
+        python-version: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
