@@ -11,6 +11,8 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Added
 
+- An index of the example scripts (`examples/README.md`) listing each script, the probe it runs, its data layout and any extras (#236).
+
 - **A glossary page for the guides** (`docs/guides/glossary.md`).
 
 - `visbench list --json` prints probe levels and summaries, backbone names
