@@ -11,6 +11,7 @@ Needs only matplotlib, not visbench or torch.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -18,18 +19,29 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+from matplotlib.patches import FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from analyse_board_correlates import CORPUS, load_boards, load_levels  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "figure.png"
+# Readable names only. The ranks come from the corpus above; space/data.json is
+# generated from the same corpus and pinned equal to it by a fast test.
+SPACE_DATA = ROOT / "space" / "data.json"
 
 LEVELS = ("high_level", "mid_level", "low_level")
-LEVEL_NAME = {"high_level": "high-level", "mid_level": "mid-level", "low_level": "low-level"}
-LEVEL_COLOUR = {"high_level": "#8A6BDD", "mid_level": "#55A398", "low_level": "#EAB34D"}
-BLUE, PALE = "#507AFF", "#EEF1F8"
+LEVEL_NAME = {"high_level": "HIGH-LEVEL", "mid_level": "MID-LEVEL", "low_level": "LOW-LEVEL"}
+
+# The GMUM palette: blue carries "better", ink and greys carry text, and one
+# auxiliary colour per level (line colour, darker text colour).
+INK, QUIET, HEADER = "#0F1C26", "#465763", "#5C6C78"
+BLUE, DEEP_BLUE, TINT = "#3A7EAB", "#2B6389", "#E4EFF6"
+LEVEL_LINE = {"high_level": "#8A6BDD", "mid_level": "#55A398", "low_level": "#EAB34D"}
+LEVEL_TEXT = {"high_level": "#5E45AE", "mid_level": "#2F7369", "low_level": "#85590A"}
+FONT = "Montserrat"
 
 
 def board_ranks() -> tuple[dict[str, dict[str, int]], dict[str, str], dict[str, float]]:
@@ -44,48 +56,128 @@ def board_ranks() -> tuple[dict[str, dict[str, int]], dict[str, str], dict[str, 
     return ranks, levels, mean_rank
 
 
+def labels() -> tuple[dict[str, str], dict[str, str]]:
+    """Readable backbone and board names, as the leaderboard Space shows them."""
+    data = json.loads(SPACE_DATA.read_text())
+    backbone = {name: info["label"] for name, info in data["backbone_info"].items()}
+    board = {b["task"]: b["label"] for b in data["boards"]}
+    return backbone, board
+
+
 def main() -> None:
     ranks, levels, mean_rank = board_ranks()
+    backbone_label, board_label = labels()
     rows = sorted(mean_rank, key=mean_rank.get)
-    columns = [p for level in LEVELS for p in levels if levels[p] == level]
+    by_name = sorted(levels, key=board_label.get)
+    columns = [p for level in LEVELS for p in by_name if levels[p] == level]
     n = len(rows)
-    grid = [[ranks[p][b] for p in columns] for b in rows]
 
-    cmap = LinearSegmentedColormap.from_list("rank", [BLUE, PALE])
-    fig, ax = plt.subplots(figsize=(10, 5.4), dpi=200)
-    ax.imshow(grid, cmap=cmap, vmin=1, vmax=n, aspect="auto")
-    for i, row in enumerate(grid):
-        for j, rank in enumerate(row):
-            ax.text(
-                j, i, str(rank), ha="center", va="center", fontsize=9,
-                color="white" if rank <= n / 2 else "#1E2028",
-            )
+    for path in font_manager.findSystemFonts():
+        if FONT in Path(path).name:
+            font_manager.fontManager.addfont(path)
+    if FONT in {f.name for f in font_manager.fontManager.ttflist}:
+        plt.rcParams["font.family"] = FONT
+    cmap = LinearSegmentedColormap.from_list("rank", [BLUE, TINT, "#FFFFFF"])
 
-    ax.set_xticks(range(len(columns)))
-    ax.set_xticklabels(columns, rotation=45, ha="right", rotation_mode="anchor", fontsize=9)
-    ax.set_yticks(range(n))
-    ax.set_yticklabels(
-        [f"{b}  ({mean_rank[b]:.1f})" for b in rows], fontsize=9
-    )
-    ax.tick_params(length=0)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-
-    # One coloured band over each level's columns.
-    start = 0
+    # Columns sit at x = 0, 1, ... with a small gap between levels; the mean-rank
+    # column sits apart at the right.
+    gap = 0.35
+    x_of = {}
+    x = 0.0
     for level in LEVELS:
-        width = sum(levels[p] == level for p in columns)
+        for p in columns:
+            if levels[p] == level:
+                x_of[p] = x
+                x += 1
+        x += gap
+    x_mean = x + 0.25
+
+    fig, ax = plt.subplots(figsize=(10.5, 6.2), dpi=220)
+    pad = 0.06
+    for i, b in enumerate(rows):
+        for p in columns:
+            rank = ranks[p][b]
+            shade = (rank - 1) / (n - 1)
+            ax.add_patch(
+                FancyBboxPatch(
+                    (x_of[p] - 0.5 + pad, i - 0.5 + pad),
+                    1 - 2 * pad,
+                    1 - 2 * pad,
+                    boxstyle="round,pad=0,rounding_size=0.14",
+                    linewidth=0,
+                    facecolor=cmap(shade),
+                )
+            )
+            ax.text(
+                x_of[p],
+                i,
+                str(rank),
+                ha="center",
+                va="center",
+                fontsize=9.5,
+                color="white" if shade < 0.2 else INK,
+                weight="bold" if rank == 1 else "normal",
+            )
+        ax.text(
+            x_mean,
+            i,
+            f"{mean_rank[b]:.1f}",
+            ha="center",
+            va="center",
+            fontsize=10,
+            color=DEEP_BLUE if i == 0 else INK,
+            weight="bold" if i == 0 else "normal",
+        )
+
+    # Level labels: bold, coloured, with a rule of the same colour under them.
+    for level in LEVELS:
+        xs = [x_of[p] for p in columns if levels[p] == level]
+        lo, hi = min(xs) - 0.5 + pad, max(xs) + 0.5 - pad
         ax.plot(
-            [start - 0.45, start + width - 0.55], [-0.85, -0.85],
-            color=LEVEL_COLOUR[level], linewidth=4, solid_capstyle="butt", clip_on=False,
+            [lo, hi],
+            [-0.78, -0.78],
+            color=LEVEL_LINE[level],
+            linewidth=2.6,
+            solid_capstyle="round",
+            clip_on=False,
         )
         ax.text(
-            start + (width - 1) / 2, -1.2, LEVEL_NAME[level], ha="center",
-            va="bottom", fontsize=10, color=LEVEL_COLOUR[level], weight="bold",
+            (lo + hi) / 2,
+            -1.0,
+            LEVEL_NAME[level],
+            ha="center",
+            va="bottom",
+            fontsize=10,
+            color=LEVEL_TEXT[level],
+            weight="bold",
         )
-        if start:
-            ax.axvline(start - 0.5, color="white", linewidth=2)
-        start += width
+    ax.text(
+        x_mean,
+        -1.0,
+        "MEAN\nRANK",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        color=HEADER,
+        weight="bold",
+        linespacing=1.1,
+    )
+
+    ax.set_xticks([x_of[p] for p in columns])
+    ax.set_xticklabels(
+        [board_label[p] for p in columns],
+        rotation=50,
+        ha="right",
+        rotation_mode="anchor",
+        fontsize=9.5,
+        color=INK,
+    )
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([backbone_label[b] for b in rows], fontsize=10, color=INK)
+    ax.tick_params(length=0, pad=4)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.set_xlim(-0.55, x_mean + 0.55)
     ax.set_ylim(n - 0.5, -0.5)
 
     fig.tight_layout()
