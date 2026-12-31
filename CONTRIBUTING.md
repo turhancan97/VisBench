@@ -230,6 +230,9 @@ add the clamp.
 
 ## Pull requests
 
+- Picking up an issue? Comment on it first to claim it, so two people don't
+  build the same thing. If a claim has gone quiet for a couple of weeks, ask on
+  the issue before starting.
 - One reviewable change per PR.
 - Say what you measured, not only what you wrote. If a number moved, show both.
 - Update `CHANGELOG.md` under `[Unreleased]` in the same commit as the code.
