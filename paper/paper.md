@@ -43,7 +43,7 @@ which records may be ranked together. VisBench is installable from PyPI
 interface, and is archived on Zenodo [@visbench].
 
 ![Each backbone's rank (1 = best of fourteen) on each probe; rows ordered by
-mean rank (in brackets). Rankings change from probe to probe, so VisBench
+mean rank (right-hand column). Rankings change from probe to probe, so VisBench
 reports one board per probe, never an aggregate; seed re-fits mark which
 adjacent rows are tied.\label{fig:ranks}](figure.png)
 
@@ -128,8 +128,8 @@ before a new dense task is added. Because a probe sees only one feature
 vector per image patch, some fine detail in a target can never be recovered,
 whatever the backbone. The check measures how much of the target survives
 at that patch resolution, without running any backbone, and rejects tasks
-where too little does. The second is applied to the rankings. Each probe is
-re-trained with several random seeds, and two neighbouring backbones count
+where too little does. The second is applied to the rankings. Each trained board
+is re-fitted with five random seeds, and two neighbouring backbones count
 as ordered only if one beats the other consistently across those seeds;
 otherwise they are reported as tied.
 
@@ -152,7 +152,7 @@ published in the *International Journal of Computer Vision*, compares
 spatial-relation recognition (§4.3), and that article cites VisBench. Beyond that use, the library provides reproducible materials
 of its own: a committed corpus covering 280 board cells (twenty probes across
 fourteen backbones), each regenerable from the flags in its own record,
-five-seed re-fits of every trained board, and 32 trained probe heads published
+five-seed re-fits of sixteen of the seventeen trained boards, and 32 trained probe heads published
 on the Hugging Face Hub.
 
 # AI usage disclosure
