@@ -11,6 +11,8 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Added
 
+- `python -m visbench` now runs the same CLI as the `visbench` console script (#234).
+
 - **A glossary page for the guides** (`docs/guides/glossary.md`).
 
 - `visbench list --json` prints probe levels and summaries, backbone names
