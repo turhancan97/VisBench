@@ -2180,7 +2180,9 @@ cannot drift.
   bump and confirm the diff is the one line: anything more means dependencies
   moved too, which is a separate decision and not part of a release.
   `CITATION.cff`'s `version` and `date-released` move with it, enforced by
-  `tests/test_citation.py` in the fast suite.
+  `tests/test_citation.py` in the fast suite. **And re-run
+  `scripts/export_space.py`**: `space/data.json` carries the version, so its
+  test fails on the bump; re-upload the Space once the release is out.
 - **`twine check` is the only local proxy for how PyPI will render the README.**
   Neither `build` nor `twine` is in `.venv/`; install them into a throwaway venv
   rather than the project one, so `.venv/` keeps matching what CI has.

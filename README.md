@@ -53,7 +53,7 @@ visbench run retrieval --data /path/to/imagenette2 --split val --backbone dinov2
 visbench run classification --data /path/to/imagenette2 --backbone my_models.py:make   # your model
 ```
 
-> **Status: v0.29.0.** Twenty probes across high, mid and low level, fourteen
+> **Status: v0.30.0.** Twenty probes across high, mid and low level, fourteen
 > backbones from three families, and a committed corpus covering **280 board
 > cells** — twenty boards, fourteen backbones each, every one of them
 > reproducible from the flags in its own record. The full
