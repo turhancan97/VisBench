@@ -40,8 +40,8 @@ repository-code: "https://github.com/turhancan97/VisBench"
 url: "https://turhancan97.github.io/VisBench/"
 doi: "10.5281/zenodo.21822684"
 license: MIT
-version: 0.29.0
-date-released: '2026-12-18'
+version: 0.30.0
+date-released: '2027-01-01'
 keywords:
   - computer vision
   - representation learning
