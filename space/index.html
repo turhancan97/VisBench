@@ -423,7 +423,8 @@ function renderBoard() {
   const context = b.context.length
     ? (b.context[0].startsWith("floor_") ? " Floor columns show what a probe with no image features scores." : " Ceiling columns show the best any head could score on this feature grid.")
     : "";
-  document.getElementById("board").replaceChildren(
+  // replaceChildren prints a null argument as the text "null", so drop an absent caveat.
+  document.getElementById("board").replaceChildren(...[
     el("div", { class: "board-head" },
       el("h3", {}, b.label), el("p", { class: "q" }, b.question),
       el("div", { class: "chips" },
@@ -435,7 +436,7 @@ function renderBoard() {
     el("div", { class: "scroll" }, el("table", { class: "tbl" }, el("thead", {}, head), el("tbody", {}, body))),
     el("div", { class: "board-foot" },
       el("p", {}, sweep, context, " Blue values are the best in each column, shown to the precision this board reproduces to."),
-      el("p", {}, "Probe ", el("code", { class: "inline" }, b.task), " · ", b.describe)));
+      el("p", {}, "Probe ", el("code", { class: "inline" }, b.task), " · ", b.describe))].filter(Boolean));
 }
 
 fetch("data.json").then(r => r.json()).then(data => {
