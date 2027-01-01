@@ -48,6 +48,8 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Fixed
 
+- The leaderboard Space no longer prints a stray "null" under the header of
+  boards without a caveat. Reported by @KangW1201 in #232.
 - **A probe loaded from an artifact could not be saved again.** The dense,
   detection and instance-segmentation probes record their head recipe in
   `fit()`, which a loaded probe never runs, so `save_probe` (and therefore
