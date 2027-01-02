@@ -98,26 +98,53 @@ def match_scale_and_shift(prediction: torch.Tensor, target: torch.Tensor) -> tor
     anything load-bearing.
     """
     pred, gt = _as_maps(prediction, target)
-    mask = (gt > 0).float()
+    valid = gt > 0
+    mask = valid.to(torch.float64)
+    # Solve the 2x2 normal equations centred and in float64 rather than via
+    # uncentred float32 sums (a_00 * a_11 - a_01**2). On a 224x224 map the
+    # uncentred determinant suffers catastrophic cancellation: a non-power-of-2
+    # constant prediction (e.g. 1.3) yields a nonzero rounding residual and gets
+    # shifted to an arbitrary constant instead of staying unchanged, and an
+    # affine prediction with a large offset loses its slope.
+    zero = torch.zeros((), dtype=torch.float64, device=pred.device)
+    p = torch.where(valid, pred.detach().to(torch.float64), zero)
+    g = torch.where(valid, gt.detach().to(torch.float64), zero)
 
-    a_00 = (mask * pred * pred).sum(dim=(1, 2))
-    a_01 = (mask * pred).sum(dim=(1, 2))
-    a_11 = mask.sum(dim=(1, 2))
-    b_0 = (mask * pred * gt).sum(dim=(1, 2))
-    b_1 = (mask * gt).sum(dim=(1, 2))
+    count = mask.sum(dim=(1, 2))
+    safe_count = count.clamp(min=1.0)
+    mean_p = p.sum(dim=(1, 2)) / safe_count
+    mean_g = g.sum(dim=(1, 2)) / safe_count
 
-    determinant = a_00 * a_11 - a_01 * a_01
-    scale = torch.ones_like(b_0)
-    shift = torch.zeros_like(b_1)
-    solvable = determinant != 0
-    scale[solvable] = (
-        a_11[solvable] * b_0[solvable] - a_01[solvable] * b_1[solvable]
-    ) / determinant[solvable]
-    shift[solvable] = (
-        -a_01[solvable] * b_0[solvable] + a_00[solvable] * b_1[solvable]
-    ) / determinant[solvable]
+    dp = torch.where(valid, p - mean_p.view(-1, 1, 1), zero)
+    dg = torch.where(valid, g - mean_g.view(-1, 1, 1), zero)
+    var_p = (dp * dp).sum(dim=(1, 2))
+    cov = (dp * dg).sum(dim=(1, 2))
 
-    aligned = pred * scale.view(-1, 1, 1).detach() + shift.view(-1, 1, 1).detach()
+    # A constant prediction has max == min over valid pixels even when float64
+    # mean subtraction leaves a 1-ulp residual in dp. Also require finite var_p:
+    # if dp**2 overflows to +inf while cov stays finite, cov / var_p becomes 0.0
+    # and would collapse the prediction to mean_g instead of leaving it alone.
+    max_p = torch.where(valid, p, torch.full_like(p, float("-inf"))).amax(dim=(1, 2))
+    min_p = torch.where(valid, p, torch.full_like(p, float("inf"))).amin(dim=(1, 2))
+    tiny = torch.finfo(torch.float64).tiny
+    candidate_scale = torch.where(var_p > 0, cov / var_p.clamp(min=tiny), torch.zeros_like(var_p))
+    solvable = (
+        (count >= 2)
+        & (max_p > min_p)
+        & (var_p > 0)
+        & torch.isfinite(var_p)
+        & torch.isfinite(candidate_scale)
+    )
+
+    scale = torch.where(solvable, candidate_scale, torch.ones_like(var_p))
+    center_p = torch.where(solvable, mean_p, torch.zeros_like(mean_p))
+    center_g = torch.where(solvable, mean_g, torch.zeros_like(mean_g))
+
+    out_dtype = pred.dtype if pred.is_floating_point() else torch.float32
+    aligned = (
+        (pred.to(torch.float64) - center_p.view(-1, 1, 1)) * scale.view(-1, 1, 1)
+        + center_g.view(-1, 1, 1)
+    ).to(out_dtype)
     return aligned.unsqueeze(1) if prediction.ndim == 4 else aligned
 
 
