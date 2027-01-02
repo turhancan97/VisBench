@@ -48,6 +48,11 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Fixed
 
+- `match_scale_and_shift` now solves and applies the per-image affine fit in
+  centred float64 instead of uncentred float32 normal equations, avoiding
+  catastrophic cancellation on 224x224 constant predictions and offset affine
+  predictions. Corpus boards are unaffected (published `depth` cells use
+  `scale_invariant=False`).
 - The leaderboard Space no longer prints a stray "null" under the header of
   boards without a caveat. Reported by @KangW1201 in #232.
 - **A probe loaded from an artifact could not be saved again.** The dense,

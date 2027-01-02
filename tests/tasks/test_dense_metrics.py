@@ -178,6 +178,79 @@ class TestScaleInvariance:
         aligned = match_scale_and_shift(torch.rand(1, 4, 4), torch.zeros(1, 4, 4))
         assert torch.isfinite(aligned).all()
 
+    @pytest.mark.parametrize("value", [0.1, 0.3, 1.3, 1.7, 3.14159])
+    def test_constant_float32_prediction_on_224_map_is_left_unchanged(self, value):
+        """Uncentred float32 normal equations turn a constant map's determinant
+        into a nonzero rounding residual, shifting the constant to arbitrary depths."""
+        gt = torch.linspace(1.0, 10.0, 224 * 224, dtype=torch.float32).reshape(1, 224, 224)
+        pred = torch.full((1, 224, 224), value, dtype=torch.float32)
+
+        aligned = match_scale_and_shift(pred, gt)
+        assert torch.equal(aligned, pred)
+        assert depth_metrics(pred, gt, scale_invariant=True) == depth_metrics(
+            pred, gt, scale_invariant=False
+        )
+
+    @pytest.mark.parametrize(("offset", "slope"), [(10.0, 1e-3), (100.0, 1e-3), (100.0, 1e-4)])
+    def test_offset_affine_prediction_recovers_target_on_224_map(self, offset, slope):
+        """An exact affine map with a large offset must recover the target rather
+        than losing its slope to float32 cancellation in the normal equations."""
+        import numpy as np
+        from scipy.linalg import lstsq
+
+        gt = torch.linspace(1.0, 10.0, 224 * 224, dtype=torch.float32).reshape(1, 224, 224)
+        pred = offset + slope * gt
+
+        aligned = match_scale_and_shift(pred, gt)
+        p = pred.double().numpy().ravel()
+        g = gt.double().numpy().ravel()
+        (scale_ref, shift_ref), *_ = lstsq(np.column_stack([p, np.ones_like(p)]), g)
+        expected = torch.from_numpy((scale_ref * p + shift_ref).astype(np.float32)).reshape_as(gt)
+
+        assert torch.allclose(aligned, expected, atol=1e-5)
+        assert depth_metrics(pred, gt, scale_invariant=True)["d1"] == pytest.approx(1.0)
+
+    def test_single_valid_pixel_is_left_alone(self):
+        gt = torch.zeros(1, 4, 4)
+        gt[0, 1, 2] = 3.0
+        pred = torch.rand(1, 4, 4) + 0.5
+        aligned = match_scale_and_shift(pred, gt)
+        assert torch.equal(aligned, pred)
+
+    def test_float64_variance_overflow_is_left_unchanged(self):
+        """When dp**2 overflows float64 to +inf while cov stays finite,
+        cov / var_p evaluates to 0.0; the image must be treated as unsolvable
+        and left unchanged rather than collapsed to mean(gt)."""
+        pred = torch.tensor([[[1e200, 2e200], [3e200, 4e200]]], dtype=torch.float64)
+        gt = torch.tensor([[[1.0, 2.0], [3.0, 4.0]]], dtype=torch.float64)
+        aligned = match_scale_and_shift(pred, gt)
+        assert torch.equal(aligned, pred)
+
+    def test_mixed_batch_solves_each_image_independently(self):
+        gt = torch.linspace(1.0, 10.0, 224 * 224, dtype=torch.float32).reshape(1, 224, 224)
+        targets = torch.cat([gt, gt, torch.zeros_like(gt)], dim=0)
+        preds = torch.cat(
+            [
+                torch.full_like(gt, 1.3),
+                10.0 + 1e-3 * gt,
+                torch.full_like(gt, 2.5),
+            ],
+            dim=0,
+        )
+        aligned = match_scale_and_shift(preds, targets)
+        assert torch.equal(aligned[0], preds[0])
+        assert torch.allclose(aligned[1], gt[0], atol=1e-3)
+        assert torch.equal(aligned[2], preds[2])
+
+    def test_gradient_flows_with_detached_fit_parameters(self):
+        gt = torch.linspace(1.0, 10.0, 16 * 16, dtype=torch.float32).reshape(1, 16, 16)
+        pred = (100.0 + 1e-3 * gt).clone().requires_grad_(True)
+        aligned = match_scale_and_shift(pred, gt)
+        assert aligned.dtype == torch.float32
+        aligned.sum().backward()
+        assert pred.grad is not None
+        assert pred.grad.mean().item() == pytest.approx(1000.0, rel=1e-3)
+
 
 # -- the NYU crop -------------------------------------------------------------
 
