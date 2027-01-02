@@ -640,16 +640,20 @@ class DenseFolderDataset(BaseDataset):
     # -- identity ------------------------------------------------------------
 
     def cache_identity(self, index: int) -> str:
-        """Token for the *image* only.
+        """Token for the cropped *image* only.
 
         Deliberately excludes the target: cached features depend on the image
         and nothing else, so editing a depth map must not invalidate an
-        extraction that is still perfectly valid. The target does appear in
-        :meth:`fingerprint`, where the question is which data produced a score.
+        extraction that is still perfectly valid. Includes ``image_size``
+        because :meth:`__getitem__` resizes and centre-crops to it, so the same
+        file read raw (by :class:`~visbench.data.image_folder.ImageFolderDataset`)
+        or at another resolution produces different pixels and must not share an
+        identity memo entry. The target does appear in :meth:`fingerprint`,
+        where the question is which data produced a score.
         """
         path = self.image_paths[index]
         stat = path.stat()
-        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}"
+        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|crop={self.image_size}"
 
     def fingerprint(self) -> str:
         """Short hash over both file lists, plus the geometry that shaped them.

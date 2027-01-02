@@ -473,17 +473,18 @@ class DetectionFolderDataset(BaseDataset):
     # -- identity ------------------------------------------------------------
 
     def cache_identity(self, index: int) -> str:
-        """Token for the *image* only.
+        """Token for the cropped *image* only.
 
         Excludes the annotation, exactly as the dense dataset does: cached
-        features depend on the image and nothing else, so editing an XML must
-        not invalidate an extraction that is still valid. The annotations do
-        appear in :meth:`fingerprint`, where the question is which data produced
-        a score.
+        features depend on the cropped image and nothing else, so editing an
+        XML must not invalidate an extraction that is still valid, while
+        ``image_size`` keeps different crop resolutions and uncropped datasets
+        from colliding in the identity memo. The annotations do appear in
+        :meth:`fingerprint`, where the question is which data produced a score.
         """
         path = self.image_paths[index]
         stat = path.stat()
-        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}"
+        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|crop={self.image_size}"
 
     def fingerprint(self) -> str:
         """Short hash over both file lists and the settings that shape the targets.

@@ -48,6 +48,13 @@ so it stands on its own rather than assuming you have read the ones above it.
 
 ### Fixed
 
+- `FeatureCache` identity tokens now include the pair index in
+  `HomographyPairDataset.view_identity` and `crop=<image_size>` in the
+  cropped datasets (`DenseFolderDataset`, `DerivedTargetDataset`,
+  `DetectionFolderDataset`, `VOCInstanceDataset`, `NaviPoseDataset`). Sharing a
+  cache across non-prefix homography subsets (including `visbench show
+  correspondence --start N`), across resolutions, or between raw and cropped
+  datasets no longer collides in the identity memo and reuses stale features.
 - The leaderboard Space no longer prints a stray "null" under the header of
   boards without a caveat. Reported by @KangW1201 in #232.
 - **A probe loaded from an artifact could not be saved again.** The dense,

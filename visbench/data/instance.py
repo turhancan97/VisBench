@@ -517,17 +517,19 @@ class VOCInstanceDataset(BaseDataset):
     # -- identity ------------------------------------------------------------
 
     def cache_identity(self, index: int) -> str:
-        """Token for the *image* only.
+        """Token for the cropped *image* only.
 
         Excludes both annotation files, exactly as the dense and detection
-        datasets do: cached features depend on the image and nothing else, so
-        re-exporting a mask must not invalidate an extraction that is still
-        valid. The annotations appear in :meth:`fingerprint`, where the question
-        is which data produced a score.
+        datasets do: cached features depend on the cropped image and nothing
+        else, so re-exporting a mask must not invalidate an extraction that is
+        still valid, while ``image_size`` keeps different crop resolutions and
+        uncropped datasets from colliding in the identity memo. The annotations
+        appear in :meth:`fingerprint`, where the question is which data
+        produced a score.
         """
         path = self.image_paths[index]
         stat = path.stat()
-        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}"
+        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|crop={self.image_size}"
 
     def fingerprint(self) -> str:
         """Short hash over all three file lists and the settings shaping the targets.

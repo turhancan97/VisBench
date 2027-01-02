@@ -311,6 +311,173 @@ class TestIdentityMemo:
         cache.extract_dataset(fake_vit, folder, keep="pooled")
         assert cache.stats()["entries"] == 4
 
+    def test_cropped_dataset_does_not_collide_across_image_sizes_or_raw_images(self, tmp_path):
+        """Cropped datasets emit resized square pixels, so sharing a cache across
+        image_size values or with ImageFolderDataset must not collide in the memo."""
+        import numpy as np
+
+        from visbench.backbones.base import BaseBackbone
+        from visbench.data import DenseFolderDataset, ImageFolderDataset
+        from visbench.data.derived import DerivedTargetDataset
+
+        class _MeanColorBackbone(BaseBackbone):
+            name = "mean_color"
+            has_cls_token = False
+            embed_dim = 3
+            patch_size = 4
+
+            def __init__(self):
+                super().__init__(device="cpu")
+
+            def preprocess(self, images):
+                if isinstance(images, Image.Image):
+                    images = [images]
+                return torch.stack(
+                    [
+                        torch.from_numpy(
+                            np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+                        ).permute(2, 0, 1)
+                        for img in images
+                    ]
+                )
+
+            def _forward_features(self, image, layers):
+                _, _, h, w = image.shape
+                pooled = torch.nn.functional.avg_pool2d(image, kernel_size=4, stride=4)
+                tokens = pooled.flatten(2).transpose(1, 2)
+                return [(tokens, None, (h // 4, w // 4)) for _ in layers]
+
+            def cache_key(self):
+                return "test/mean_color/dynamic"
+
+        root = tmp_path / "dense"
+        (root / "images").mkdir(parents=True)
+        (root / "depths").mkdir(parents=True)
+        rect = np.zeros((100, 200, 3), dtype=np.uint8)
+        rect[:, :50] = [250, 10, 10]
+        rect[:, 50:150] = [10, 200, 30]
+        rect[:, 150:] = [10, 10, 250]
+        Image.fromarray(rect).save(root / "images" / "a.png")
+        np.save(root / "depths" / "a.npy", np.ones((100, 200), dtype=np.float32))
+
+        bb = _MeanColorBackbone()
+        d64 = DenseFolderDataset(root, image_size=64)
+        d32 = DenseFolderDataset(root, image_size=32)
+        derived64 = DerivedTargetDataset(root, image_size=64)
+        raw = ImageFolderDataset(root / "images", labeled=False)
+
+        # Same crop geometry at the same image_size still shares one memo entry.
+        assert d64.cache_identity(0) == derived64.cache_identity(0)
+        assert d64.cache_identity(0) != d32.cache_identity(0)
+        assert d64.cache_identity(0) != raw.cache_identity(0)
+
+        res_cache = make_cache(tmp_path / "res")
+        res_cache.extract_dataset(bb, d64, pooling="mean")
+        cached_32 = res_cache.extract_dataset(bb, d32, pooling="mean")
+        uncached_32 = make_cache(tmp_path / "cold32", enabled=False).extract_dataset(
+            bb, d32, pooling="mean"
+        )
+        assert cached_32["grid_hw"] == uncached_32["grid_hw"] == (8, 8)
+        assert torch.equal(cached_32["dense"], uncached_32["dense"])
+
+        mix_cache = make_cache(tmp_path / "mix")
+        mix_cache.extract_dataset(bb, raw, pooling="mean", keep="pooled")
+        cached_crop = mix_cache.extract_dataset(bb, d64, pooling="mean", keep="pooled")
+        uncached_crop = make_cache(tmp_path / "cold64", enabled=False).extract_dataset(
+            bb, d64, pooling="mean", keep="pooled"
+        )
+        assert torch.equal(cached_crop["pooled"], uncached_crop["pooled"])
+
+    def test_all_cropped_datasets_include_image_size_in_cache_identity(self, tmp_path):
+        """Every dataset that centre-crops to image_size must distinguish
+        resolutions and avoid colliding with raw ImageFolderDataset."""
+        import json
+
+        import numpy as np
+
+        from visbench.data import (
+            DenseFolderDataset,
+            DetectionFolderDataset,
+            ImageFolderDataset,
+        )
+        from visbench.data.derived import DerivedTargetDataset
+        from visbench.data.instance import VOCInstanceDataset
+        from visbench.data.navi import NaviPoseDataset
+
+        # Dense + Derived + ImageFolder
+        dense_root = tmp_path / "dense_all"
+        (dense_root / "images").mkdir(parents=True)
+        (dense_root / "depths").mkdir(parents=True)
+        Image.new("RGB", (64, 48), (10, 20, 30)).save(dense_root / "images" / "a.png")
+        np.save(dense_root / "depths" / "a.npy", np.ones((48, 64), dtype=np.float32))
+        raw_id = ImageFolderDataset(dense_root / "images", labeled=False).cache_identity(0)
+        assert DenseFolderDataset(dense_root, image_size=32).cache_identity(
+            0
+        ) != DenseFolderDataset(dense_root, image_size=64).cache_identity(0)
+        assert DenseFolderDataset(dense_root, image_size=32).cache_identity(0) != raw_id
+        assert DerivedTargetDataset(dense_root, image_size=32).cache_identity(
+            0
+        ) != DerivedTargetDataset(dense_root, image_size=64).cache_identity(0)
+        assert DerivedTargetDataset(dense_root, image_size=32).cache_identity(0) != raw_id
+
+        # Detection + Instance (VOC layout)
+        voc_root = tmp_path / "voc"
+        for sub in ("JPEGImages", "Annotations", "SegmentationObject", "SegmentationClass"):
+            (voc_root / sub).mkdir(parents=True)
+        Image.new("RGB", (64, 48), (40, 50, 60)).save(voc_root / "JPEGImages" / "001.jpg")
+        (voc_root / "Annotations" / "001.xml").write_text(
+            "<annotation><size><width>64</width><height>48</height></size>"
+            "<object><name>cat</name><difficult>0</difficult>"
+            "<bndbox><xmin>5</xmin><ymin>5</ymin><xmax>40</xmax><ymax>40</ymax></bndbox>"
+            "</object></annotation>"
+        )
+        obj = np.zeros((48, 64), dtype=np.uint8)
+        obj[5:40, 5:40] = 1
+        cls = np.zeros((48, 64), dtype=np.uint8)
+        cls[5:40, 5:40] = 8
+        Image.frombytes("P", (64, 48), obj.tobytes()).save(
+            voc_root / "SegmentationObject" / "001.png"
+        )
+        Image.frombytes("P", (64, 48), cls.tobytes()).save(
+            voc_root / "SegmentationClass" / "001.png"
+        )
+
+        voc_raw_id = ImageFolderDataset(voc_root / "JPEGImages", labeled=False).cache_identity(0)
+        assert DetectionFolderDataset(voc_root, image_size=32).cache_identity(
+            0
+        ) != DetectionFolderDataset(voc_root, image_size=64).cache_identity(0)
+        assert DetectionFolderDataset(voc_root, image_size=32).cache_identity(0) != voc_raw_id
+        assert VOCInstanceDataset(voc_root, image_size=32).cache_identity(0) != VOCInstanceDataset(
+            voc_root, image_size=64
+        ).cache_identity(0)
+        assert VOCInstanceDataset(voc_root, image_size=32).cache_identity(0) != voc_raw_id
+
+        # NAVI
+        navi_root = tmp_path / "navi"
+        scene = navi_root / "obj0" / "multiview_00_dev"
+        (scene / "images").mkdir(parents=True)
+        for name in ("000.jpg", "001.jpg"):
+            Image.new("RGB", (64, 48), (70, 80, 90)).save(scene / "images" / name)
+        (scene / "annotations.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "filename": "000.jpg",
+                        "split": "val",
+                        "camera": {"q": [1.0, 0.0, 0.0, 0.0], "t": [0.0, 0.0, 1000.0]},
+                    },
+                    {
+                        "filename": "001.jpg",
+                        "split": "val",
+                        "camera": {"q": [0.9659, 0.0, 0.2588, 0.0], "t": [100.0, 0.0, 1000.0]},
+                    },
+                ]
+            )
+        )
+        assert NaviPoseDataset(navi_root, split="val", image_size=32).cache_identity(
+            0
+        ) != NaviPoseDataset(navi_root, split="val", image_size=64).cache_identity(0)
+
 
 def test_unknown_keep_raises(tmp_path, fake_vit, solid_images):
     import pytest

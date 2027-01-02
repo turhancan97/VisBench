@@ -270,8 +270,14 @@ class HomographyPairDataset(PairDataset):
 
         The warped image is generated, not read, so it has no file identity of
         its own. Deriving it from the source identity plus the warp parameters
-        keeps the memo correct: change the source file, the seed or the warp
-        magnitude, and this changes too.
+        keeps the memo correct: change the source file, the seed, the warp
+        magnitude, the resolution or the position, and this changes too.
+
+        ``index`` is part of the token because :meth:`_homography` seeds from
+        ``seed`` and ``index``: a non-prefix ``subset`` (such as ``visbench
+        show correspondence --start N``) or a folder whose file order shifts
+        assigns a different homography to the same file, so omitting ``index``
+        would collide in the identity memo and serve features from the old warp.
 
         ``view`` is part of the token, not decoration: the two views of a pair
         come from one file and would otherwise share an identity, and the memo
@@ -279,7 +285,7 @@ class HomographyPairDataset(PairDataset):
         features and every match would be trivially perfect.
         """
         base = self._source.cache_identity(index)
-        return f"{base}|warp={self.seed}:{self.max_warp}:{self.image_size}:{view}"
+        return f"{base}|warp={self.seed}:{self.max_warp}:{self.image_size}:{index}:{view}"
 
     def fingerprint(self) -> str:
         """Source files plus the warp settings, which are part of the data."""

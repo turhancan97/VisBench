@@ -75,6 +75,94 @@ class TestIdentity:
         other = PairViewDataset(HomographyPairDataset(folder, max_warp=0.4, image_size=64))
         assert one.cache_identity(1) != other.cache_identity(1)
 
+    def test_non_prefix_subset_does_not_collide_in_view_identity(self, pairs):
+        """A non-prefix subset gives each image a new position and therefore a
+        new homography, so its view identity must not collide with the full split."""
+        shifted = pairs.subset([3, 4])
+        assert shifted.view_identity(0, 1) != pairs.view_identity(3, 1)
+        # A prefix keeps positions 0..n-1 unchanged, so its memo still hits.
+        prefix = pairs.subset(3)
+        assert prefix.view_identity(1, 1) == pairs.view_identity(1, 1)
+
+    def test_cached_non_prefix_subset_matches_fresh_correspondence(self, tmp_path):
+        """Caching the full pair split and then scoring a non-prefix subset
+        (the `visbench show correspondence --start N` path) must match a fresh
+        cache rather than reusing features from the old homography."""
+        import numpy as np
+        import torch
+
+        from visbench.backbones.base import BaseBackbone
+        from visbench.cache import FeatureCache
+        from visbench.tasks.mid_level.correspondence import CorrespondenceTask
+
+        class _ColorPatchBackbone(BaseBackbone):
+            name = "color_patch"
+            has_cls_token = False
+            embed_dim = 3
+            patch_size = 4
+
+            def __init__(self):
+                super().__init__(device="cpu")
+                self.calls = 0
+
+            def preprocess(self, images):
+                if isinstance(images, Image.Image):
+                    images = [images]
+                return torch.stack(
+                    [
+                        torch.from_numpy(
+                            np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+                        ).permute(2, 0, 1)
+                        for img in images
+                    ]
+                )
+
+            def _forward_features(self, image, layers):
+                self.calls += 1
+                _, _, h, w = image.shape
+                pooled = torch.nn.functional.avg_pool2d(image, kernel_size=4, stride=4)
+                tokens = pooled.flatten(2).transpose(1, 2)
+                return [(tokens, None, (h // 4, w // 4)) for _ in layers]
+
+            def cache_key(self):
+                return "test/color_patch/dynamic"
+
+        root = tmp_path / "gradient_pairs"
+        root.mkdir()
+        yy, xx = np.meshgrid(
+            np.linspace(0.05, 0.95, 64), np.linspace(0.05, 0.95, 64), indexing="ij"
+        )
+        for i in range(6):
+            r = (255 * xx).astype(np.uint8)
+            g = (255 * yy).astype(np.uint8)
+            b = (
+                (255 * (0.2 + 0.1 * i + 0.3 * np.sin(np.pi * xx) * np.sin(np.pi * yy)))
+                .clip(0, 255)
+                .astype(np.uint8)
+            )
+            Image.fromarray(np.stack([r, g, b], axis=-1)).save(root / f"img_{i:02d}.png")
+
+        full = HomographyPairDataset(root, image_size=64, max_warp=0.2, seed=0)
+        shifted = full.subset([3, 4, 5])
+        task = CorrespondenceTask(ratio_threshold=0.98)
+
+        fresh_bb = _ColorPatchBackbone()
+        fresh_cache = FeatureCache(root=tmp_path / "fresh")
+        fresh_views = fresh_cache.materialise(fresh_bb, PairViewDataset(shifted), pooling="mean")
+        expected = task.evaluate(PairViewDataset.regroup(fresh_views), shifted.labels())
+
+        warm_bb = _ColorPatchBackbone()
+        warm_cache = FeatureCache(root=tmp_path / "warm")
+        warm_cache.materialise(warm_bb, PairViewDataset(full), pooling="mean")
+        calls_after_full = warm_bb.calls
+        # Prefix still hits the memo with zero extra backbone calls.
+        warm_cache.materialise(warm_bb, PairViewDataset(full.subset(3)), pooling="mean")
+        assert warm_bb.calls == calls_after_full
+
+        warm_views = warm_cache.materialise(warm_bb, PairViewDataset(shifted), pooling="mean")
+        actual = task.evaluate(PairViewDataset.regroup(warm_views), shifted.labels())
+        assert actual == expected
+
     def test_a_base_pair_dataset_has_no_identity(self):
         """None is always safe — it costs a decode, it never serves wrong features."""
 
