@@ -408,7 +408,7 @@ class NaviPoseDataset(BaseDataset):
             stat = path.stat()
         except OSError:
             return None
-        return f"{path}|{stat.st_size}|{stat.st_mtime_ns}"
+        return f"{path}|{stat.st_size}|{stat.st_mtime_ns}|crop={self.image_size}"
 
     def fingerprint(self) -> str | None:
         """Covers the frames *and* every sampler parameter.

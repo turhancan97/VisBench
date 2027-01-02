@@ -499,17 +499,19 @@ class DerivedTargetDataset(BaseDataset):
     # -- identity ------------------------------------------------------------
 
     def cache_identity(self, index: int) -> str:
-        """Token for the image. Excludes the generator, which is correct.
+        """Token for the cropped image. Excludes the generator, which is correct.
 
-        Cached *features* depend on the image alone; changing the corner
-        operator must not invalidate an extraction that is still valid. The
-        generator does appear in :meth:`fingerprint`, where the question is
-        which data produced a score, and there it is essential — two operators
-        over one folder are two different targets.
+        Cached *features* depend on the cropped image alone; changing the
+        operator must not invalidate an extraction that is still valid, while
+        changing ``image_size`` produces different pixels and must not collide
+        with another resolution or with an uncropped dataset. The generator
+        does appear in :meth:`fingerprint`, where the question is which data
+        produced a score, and there it is essential — two operators over one
+        folder are two different targets.
         """
         path = self.image_paths[index]
         stat = path.stat()
-        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}"
+        return f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|crop={self.image_size}"
 
     def fingerprint(self) -> str:
         digest = hashlib.sha256()
